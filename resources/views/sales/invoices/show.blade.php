@@ -105,7 +105,7 @@
                 </dl>
             </x-card>
 
-            <x-card title="Tax &amp; Dispatch Info">
+            <x-card title="Tax & Dispatch Info">
                 <dl class="space-y-2 text-sm">
                     <div class="flex justify-between">
                         <dt class="text-ink-muted">Supply Type</dt>
@@ -192,7 +192,7 @@
                 @endif
 
                 @if ($invoice->returns->isNotEmpty() || $invoice->creditNotes->isNotEmpty())
-                    <x-card title="Linked Returns &amp; Credit Notes">
+                    <x-card title="Linked Returns & Credit Notes">
                         <ul class="divide-y divide-border text-sm">
                             @foreach ($invoice->returns as $ret)
                                 <li class="py-2 flex items-center justify-between">

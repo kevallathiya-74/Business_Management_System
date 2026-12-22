@@ -40,7 +40,7 @@ abstract class PartyRequest extends FormRequest
 
             'same_as_billing' => ['boolean'],
 
-            'billing_address_line_1' => ['nullable', 'string', 'max:255'],
+            'billing_address_line_1' => ['nullable', 'required_with:billing_city,billing_state,billing_state_code,billing_postal_code', 'string', 'max:255'],
             'billing_address_line_2' => ['nullable', 'string', 'max:255'],
             'billing_city' => ['nullable', 'required_with:billing_address_line_1', 'string', 'max:100'],
             'billing_state' => ['nullable', 'required_with:billing_address_line_1', 'string', 'max:100'],
@@ -48,7 +48,7 @@ abstract class PartyRequest extends FormRequest
             'billing_postal_code' => ['nullable', 'string', 'max:20'],
             'billing_country' => ['nullable', 'string', 'max:100'],
 
-            'shipping_address_line_1' => ['nullable', 'string', 'max:255'],
+            'shipping_address_line_1' => ['nullable', 'required_with:shipping_city,shipping_state,shipping_state_code,shipping_postal_code', 'string', 'max:255'],
             'shipping_address_line_2' => ['nullable', 'string', 'max:255'],
             'shipping_city' => ['nullable', 'required_with:shipping_address_line_1', 'string', 'max:100'],
             'shipping_state' => ['nullable', 'required_with:shipping_address_line_1', 'string', 'max:100'],

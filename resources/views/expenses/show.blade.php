@@ -71,7 +71,7 @@
         </x-card>
 
         <div class="space-y-6">
-            <x-card title="Amount &amp; GST">
+            <x-card title="Amount & GST">
                 <div class="space-y-2 text-sm">
                     <div class="flex justify-between text-ink-secondary">
                         <span>Base Amount</span>

@@ -44,7 +44,7 @@
             />
         </div>
 
-        <x-card title="Specifications &amp; Tax Classification">
+        <x-card title="Specifications & Tax Classification">
             <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 text-sm">
                 <div>
                     <dt class="text-xs font-medium text-ink-muted">Category</dt>

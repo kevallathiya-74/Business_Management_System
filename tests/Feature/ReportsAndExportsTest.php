@@ -172,6 +172,7 @@ class ReportsAndExportsTest extends TestCase
         $xlsx = $this->actingAs($this->admin)->get(route('reports.export', ['report' => 'daily-sales', 'format' => 'xlsx']));
         $xlsx->assertOk();
         $xlsx->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $this->assertStringStartsWith('PK', $xlsx->streamedContent());
 
         $csv = $this->actingAs($this->admin)->get(route('reports.export', ['report' => 'daily-sales', 'format' => 'csv']));
         $csv->assertOk();

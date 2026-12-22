@@ -54,7 +54,7 @@ class ExportService
             $writer = new XlsxWriter();
             $writer->openToFile('php://output');
 
-            $boldStyle = (new Style())->setFontBold();
+            $boldStyle = new Style(fontBold: true);
 
             foreach ($this->metadataRows($meta) as $metaRow) {
                 $writer->addRow(Row::fromValues($metaRow, detectFormulas: false));

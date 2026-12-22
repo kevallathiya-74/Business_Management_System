@@ -43,7 +43,7 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <x-card title="Tax &amp; Contact">
+            <x-card title="Tax & Contact">
                 <dl class="space-y-3 text-sm">
                     <div>
                         <dt class="text-xs font-medium text-ink-muted">GSTIN</dt>

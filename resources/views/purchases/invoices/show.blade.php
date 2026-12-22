@@ -67,7 +67,7 @@
                 </div>
             </x-card>
 
-            <x-card title="Branch &amp; Warehouse">
+            <x-card title="Branch & Warehouse">
                 <div class="text-sm space-y-1">
                     <div class="font-medium text-ink">{{ $invoice->branch?->name }}</div>
                     <div class="text-ink-secondary">{{ $invoice->warehouse?->name }}</div>
@@ -75,7 +75,7 @@
                 </div>
             </x-card>
 
-            <x-card title="Dates &amp; Reference">
+            <x-card title="Dates & Reference">
                 <div class="text-sm space-y-1">
                     <div><span class="text-ink-muted">Invoice Date:</span> <span class="font-medium text-ink">{{ $invoice->invoice_date->format('d M Y') }}</span></div>
                     <div><span class="text-ink-muted">Due Date:</span> <span class="text-ink">{{ $invoice->due_date?->format('d M Y') ?? '—' }}</span></div>

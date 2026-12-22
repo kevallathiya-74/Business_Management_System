@@ -53,7 +53,7 @@
                 @endif
             </x-card>
 
-            <x-card title="Branch &amp; Warehouse">
+            <x-card title="Branch & Warehouse">
                 <div class="text-sm font-medium text-ink">{{ $purchaseReturn->branch?->name }}</div>
                 <div class="text-sm text-ink-secondary">{{ $purchaseReturn->warehouse?->name }}</div>
             </x-card>
