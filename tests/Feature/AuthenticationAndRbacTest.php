@@ -118,7 +118,12 @@ class AuthenticationAndRbacTest extends TestCase
         $this->actingAs($manager)->delete(route('users.destroy', $staff))->assertForbidden();
 
         // Staff can view dashboard/products/sales/stocks, but cannot access reports, expenses, or create products
-        $this->actingAs($staff)->get(route('dashboard'))->assertOk();
+        $staffDash = $this->actingAs($staff)->get(route('dashboard'));
+        $staffDash->assertOk();
+        $staffDash->assertSee('Sales invoices');
+        $staffDash->assertDontSee('Users &amp; roles', false);
+        $staffDash->assertDontSee(route('expenses.index'), false);
+        $staffDash->assertDontSee(route('reports.index'), false);
         $this->actingAs($staff)->get(route('products.index'))->assertOk();
         $this->actingAs($staff)->get(route('sales-invoices.index'))->assertOk();
         $this->actingAs($staff)->get(route('stocks.index'))->assertOk();
@@ -127,6 +132,11 @@ class AuthenticationAndRbacTest extends TestCase
         $this->actingAs($staff)->get(route('products.create'))->assertForbidden();
 
         // Accountant can view reports and expenses, but cannot create sales or adjust stocks
+        $accDash = $this->actingAs($accountant)->get(route('dashboard'));
+        $accDash->assertOk();
+        $accDash->assertSee('Reports');
+        $accDash->assertDontSee(route('stocks.index'), false);
+        $accDash->assertDontSee(route('users.index'), false);
         $this->actingAs($accountant)->get(route('reports.index'))->assertOk();
         $this->actingAs($accountant)->get(route('expenses.index'))->assertOk();
         $this->actingAs($accountant)->get(route('sales-invoices.create'))->assertForbidden();

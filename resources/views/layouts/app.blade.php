@@ -19,62 +19,76 @@
             [
                 'label' => 'Overview',
                 'items' => [
-                    ['label' => 'Dashboard', 'route' => 'dashboard', 'match' => 'dashboard', 'icon' => 'layout-dashboard'],
+                    ['label' => 'Dashboard', 'route' => 'dashboard', 'match' => 'dashboard', 'icon' => 'layout-dashboard', 'permission' => 'dashboard.view'],
                 ],
             ],
             [
                 'label' => 'Inventory',
                 'items' => [
-                    ['label' => 'Stock on hand', 'route' => 'stocks.index', 'match' => 'stocks.*', 'icon' => 'boxes'],
-                    ['label' => 'Stock movements', 'route' => 'stock-movements.index', 'match' => 'stock-movements.*', 'icon' => 'history'],
-                    ['label' => 'Adjustments', 'route' => 'stock-adjustments.index', 'match' => 'stock-adjustments.*', 'icon' => 'sliders-horizontal'],
-                    ['label' => 'Transfers', 'route' => 'stock-transfers.index', 'match' => 'stock-transfers.*', 'icon' => 'arrow-left-right'],
+                    ['label' => 'Stock on hand', 'route' => 'stocks.index', 'match' => 'stocks.*', 'icon' => 'boxes', 'permission' => 'stocks.view'],
+                    ['label' => 'Stock movements', 'route' => 'stock-movements.index', 'match' => 'stock-movements.*', 'icon' => 'history', 'permission' => 'stocks.view'],
+                    ['label' => 'Adjustments', 'route' => 'stock-adjustments.index', 'match' => 'stock-adjustments.*', 'icon' => 'sliders-horizontal', 'permission' => 'stocks.view'],
+                    ['label' => 'Transfers', 'route' => 'stock-transfers.index', 'match' => 'stock-transfers.*', 'icon' => 'arrow-left-right', 'permission' => 'stocks.view'],
                 ],
             ],
             [
                 'label' => 'Sales',
                 'items' => [
-                    ['label' => 'Sales invoices', 'route' => 'sales-invoices.index', 'match' => 'sales-invoices.*', 'icon' => 'file-text'],
-                    ['label' => 'Sales returns', 'route' => 'sales-returns.index', 'match' => 'sales-returns.*', 'icon' => 'rotate-ccw'],
-                    ['label' => 'Credit notes', 'route' => 'sales-credit-notes.index', 'match' => 'sales-credit-notes.*', 'icon' => 'file-minus'],
+                    ['label' => 'Sales invoices', 'route' => 'sales-invoices.index', 'match' => 'sales-invoices.*', 'icon' => 'file-text', 'permission' => 'sales.view'],
+                    ['label' => 'Sales returns', 'route' => 'sales-returns.index', 'match' => 'sales-returns.*', 'icon' => 'rotate-ccw', 'permission' => 'sales.view|sales.return'],
+                    ['label' => 'Credit notes', 'route' => 'sales-credit-notes.index', 'match' => 'sales-credit-notes.*', 'icon' => 'file-minus', 'permission' => 'sales.view|sales.return'],
                 ],
             ],
             [
                 'label' => 'Purchases',
                 'items' => [
-                    ['label' => 'Purchase invoices', 'route' => 'purchase-invoices.index', 'match' => 'purchase-invoices.*', 'icon' => 'shopping-cart'],
-                    ['label' => 'Purchase returns', 'route' => 'purchase-returns.index', 'match' => 'purchase-returns.*', 'icon' => 'rotate-ccw'],
+                    ['label' => 'Purchase invoices', 'route' => 'purchase-invoices.index', 'match' => 'purchase-invoices.*', 'icon' => 'shopping-cart', 'permission' => 'purchases.view'],
+                    ['label' => 'Purchase returns', 'route' => 'purchase-returns.index', 'match' => 'purchase-returns.*', 'icon' => 'rotate-ccw', 'permission' => 'purchases.view'],
                 ],
             ],
             [
                 'label' => 'Expenses',
                 'items' => [
-                    ['label' => 'Expenses', 'route' => 'expenses.index', 'match' => 'expenses.*', 'icon' => 'receipt'],
-                    ['label' => 'Expense categories', 'route' => 'expense-categories.index', 'match' => 'expense-categories.*', 'icon' => 'folder-kanban'],
+                    ['label' => 'Expenses', 'route' => 'expenses.index', 'match' => 'expenses.*', 'icon' => 'receipt', 'permission' => 'expenses.view'],
+                    ['label' => 'Expense categories', 'route' => 'expense-categories.index', 'match' => 'expense-categories.*', 'icon' => 'folder-kanban', 'permission' => 'expenses.view'],
                 ],
             ],
             [
                 'label' => 'Catalog & parties',
                 'items' => [
-                    ['label' => 'Products', 'route' => 'products.index', 'match' => 'products.*', 'icon' => 'package'],
-                    ['label' => 'Categories', 'route' => 'categories.index', 'match' => 'categories.*', 'icon' => 'tags'],
-                    ['label' => 'Units', 'route' => 'units.index', 'match' => 'units.*', 'icon' => 'scale'],
-                    ['label' => 'HSN & GST rates', 'route' => 'hsn-codes.index', 'match' => 'hsn-codes.*|gst-rates.*', 'icon' => 'percent'],
-                    ['label' => 'Customers', 'route' => 'customers.index', 'match' => 'customers.*', 'icon' => 'users'],
-                    ['label' => 'Suppliers', 'route' => 'suppliers.index', 'match' => 'suppliers.*', 'icon' => 'truck'],
+                    ['label' => 'Products', 'route' => 'products.index', 'match' => 'products.*', 'icon' => 'package', 'permission' => 'products.view'],
+                    ['label' => 'Categories', 'route' => 'categories.index', 'match' => 'categories.*', 'icon' => 'tags', 'permission' => 'categories.view'],
+                    ['label' => 'Units', 'route' => 'units.index', 'match' => 'units.*', 'icon' => 'scale', 'permission' => 'units.view'],
+                    ['label' => 'HSN & GST rates', 'route' => 'hsn-codes.index', 'match' => 'hsn-codes.*|gst-rates.*', 'icon' => 'percent', 'permission' => 'hsn_codes.view|gst_rates.view'],
+                    ['label' => 'Customers', 'route' => 'customers.index', 'match' => 'customers.*', 'icon' => 'users', 'permission' => 'customers.view'],
+                    ['label' => 'Suppliers', 'route' => 'suppliers.index', 'match' => 'suppliers.*', 'icon' => 'truck', 'permission' => 'suppliers.view'],
                 ],
             ],
             [
                 'label' => 'Organization',
                 'items' => [
-                    ['label' => 'Businesses', 'route' => 'businesses.index', 'match' => 'businesses.*', 'icon' => 'building-2'],
-                    ['label' => 'Branches', 'route' => 'branches.index', 'match' => 'branches.*', 'icon' => 'building-2'],
-                    ['label' => 'Warehouses', 'route' => 'warehouses.index', 'match' => 'warehouses.*', 'icon' => 'warehouse'],
-                    ['label' => 'Reports', 'route' => 'reports.index', 'match' => 'reports.*', 'icon' => 'bar-chart-3'],
-                    ['label' => 'Users & roles', 'route' => 'users.index', 'match' => 'users.*|roles.*', 'icon' => 'shield-check'],
+                    ['label' => 'Businesses', 'route' => 'businesses.index', 'match' => 'businesses.*', 'icon' => 'building-2', 'permission' => 'settings.view'],
+                    ['label' => 'Branches', 'route' => 'branches.index', 'match' => 'branches.*', 'icon' => 'building-2', 'permission' => 'branches.view'],
+                    ['label' => 'Warehouses', 'route' => 'warehouses.index', 'match' => 'warehouses.*', 'icon' => 'warehouse', 'permission' => 'warehouses.view'],
+                    ['label' => 'Reports', 'route' => 'reports.index', 'match' => 'reports.*', 'icon' => 'bar-chart-3', 'permission' => 'reports.view'],
+                    ['label' => 'Users & roles', 'route' => 'users.index', 'match' => 'users.*|roles.*', 'icon' => 'shield-check', 'permission' => 'users.view'],
                 ],
             ],
         ];
+
+        $navGroups = collect($navGroups)
+            ->map(function (array $group): array {
+                $group['items'] = array_values(array_filter(
+                    $group['items'],
+                    fn (array $item): bool => auth()->check()
+                        && \Illuminate\Support\Facades\Gate::any(explode('|', $item['permission']))
+                ));
+
+                return $group;
+            })
+            ->filter(fn (array $group): bool => $group['items'] !== [])
+            ->values()
+            ->all();
 
         $activeBranchName = session('active_branch_name')
             ?? (auth()->check() && method_exists(auth()->user(), 'defaultBranch') ? auth()->user()->defaultBranch()?->name : null)
