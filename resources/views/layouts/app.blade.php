@@ -6,6 +6,13 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@hasSection('title')@yield('title') — {{ config('app.name', 'Aarambh Billing') }}@else{{ $title ?? config('app.name', 'Aarambh Billing') }}@endif</title>
+    <meta name="theme-color" content="#047857">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Aarambh Billing">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="apple-touch-icon" href="{{ asset('pwa-icons/apple-touch-icon.png') }}">
     <link rel="icon" type="image/jpeg" href="{{ asset('aarambh-logo.jpeg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -235,8 +242,32 @@
                     @endif
                 </div>
 
-                {{-- Right utilities: Branch indicator + User menu --}}
+                {{-- Right utilities: PWA Install + Branch indicator + User menu --}}
                 <div class="flex items-center gap-3 shrink-0">
+                    {{-- Install App button (Chrome/Edge/Android) --}}
+                    <button
+                        type="button"
+                        x-show="$store.pwa.canInstall && !$store.pwa.isInstalled"
+                        x-cloak
+                        @click="$store.pwa.install()"
+                        class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border border-emerald-200 bg-accent-soft text-xs font-medium text-emerald-900 hover:bg-emerald-100 transition-colors cursor-pointer"
+                    >
+                        <x-lucide-download class="w-3.5 h-3.5 text-accent-strong" stroke-width="1.5" />
+                        <span class="hidden sm:inline">Install app</span>
+                    </button>
+
+                    {{-- iOS install guidance trigger --}}
+                    <button
+                        type="button"
+                        x-show="$store.pwa.isIos && !$store.pwa.isInstalled"
+                        x-cloak
+                        @click="$store.pwa.showIosHelp = !$store.pwa.showIosHelp"
+                        class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border border-border bg-surface text-xs font-medium text-ink-secondary hover:bg-slate-50 transition-colors cursor-pointer"
+                    >
+                        <x-lucide-smartphone class="w-3.5 h-3.5" stroke-width="1.5" />
+                        <span class="hidden sm:inline">Add to Home</span>
+                    </button>
+
                     {{-- Active Branch Indicator --}}
                     <div
                         class="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md bg-accent-soft border border-emerald-200/80 text-xs font-medium text-emerald-900"
@@ -300,6 +331,48 @@
                     </div>
                 </div>
             </header>
+
+            {{-- Network & Update status bars --}}
+            <div
+                x-show="!$store.pwa.online"
+                x-cloak
+                class="bg-amber-50 border-b border-amber-200 px-4 sm:px-6 py-2 text-xs text-amber-900 flex items-center justify-between gap-3"
+                role="status"
+            >
+                <span>Offline mode: live inventory, GST invoicing, and reports require connectivity.</span>
+                <button type="button" onclick="window.location.reload()" class="font-medium underline cursor-pointer shrink-0">Retry</button>
+            </div>
+            <div
+                x-show="$store.pwa.justReconnected"
+                x-cloak
+                class="bg-accent-soft border-b border-emerald-200 px-4 sm:px-6 py-2 text-xs text-emerald-900"
+                role="status"
+            >
+                Connection restored.
+            </div>
+            <div
+                x-show="$store.pwa.updateAvailable"
+                x-cloak
+                class="bg-slate-900 text-white px-4 sm:px-6 py-2 text-xs flex items-center justify-between gap-3"
+                role="status"
+            >
+                <span>A new version of Aarambh Billing is ready.</span>
+                <button
+                    type="button"
+                    @click="$store.pwa.applyUpdate()"
+                    class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 font-medium cursor-pointer shrink-0"
+                >
+                    Update now
+                </button>
+            </div>
+            <div
+                x-show="$store.pwa.showIosHelp"
+                x-cloak
+                class="bg-surface border-b border-border px-4 sm:px-6 py-2 text-xs text-ink-secondary flex items-center justify-between gap-3"
+            >
+                <span>On iPhone/iPad: tap Share in Safari, then choose <strong>Add to Home Screen</strong>.</span>
+                <button type="button" @click="$store.pwa.showIosHelp = false" class="text-ink-muted hover:text-ink cursor-pointer">Dismiss</button>
+            </div>
 
             {{-- Page content --}}
             <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-[1440px] w-full mx-auto">

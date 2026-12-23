@@ -27,7 +27,9 @@ npm run build
 
 Start Apache and MariaDB in XAMPP Control Panel and open `http://localhost:8088`.
 
-Default seeded accounts (password: `Password@123`):
+Default seeded accounts (password: `Password@123` - 
+`Login Credentials (http://32.237.86.248/)` `5EJKOGavVkmryotA`):
+
 - `admin@bms.local` (Admin)
 - `manager@bms.local` (Manager)
 - `staff@bms.local` (Staff)

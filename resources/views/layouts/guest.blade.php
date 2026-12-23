@@ -6,6 +6,13 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@hasSection('title')@yield('title') — {{ config('app.name', 'Aarambh Billing') }}@else{{ $title ?? config('app.name', 'Aarambh Billing') }}@endif</title>
+    <meta name="theme-color" content="#047857">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Aarambh Billing">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="apple-touch-icon" href="{{ asset('pwa-icons/apple-touch-icon.png') }}">
     <link rel="icon" type="image/jpeg" href="{{ asset('aarambh-logo.jpeg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +21,16 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-canvas text-ink antialiased">
+<body class="bg-canvas text-ink antialiased" x-data>
+    <div
+        x-show="!$store.pwa.online"
+        x-cloak
+        class="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-xs text-amber-900"
+        role="status"
+    >
+        You are offline. Sign in and live business operations require connectivity.
+    </div>
+
     <div class="min-h-screen flex flex-col justify-center items-center px-4 py-10">
         {{-- Brand mark --}}
         <div class="mb-6 flex flex-col items-center text-center gap-2">
