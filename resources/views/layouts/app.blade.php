@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@hasSection('title')@yield('title') — {{ config('app.name', 'Business Management System') }}@else{{ $title ?? config('app.name', 'Business Management System') }}@endif</title>
+    <title>@hasSection('title')@yield('title') — {{ config('app.name', 'Aarambh Billing') }}@else{{ $title ?? config('app.name', 'Aarambh Billing') }}@endif</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('aarambh-logo.jpeg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -120,11 +121,13 @@
             {{-- Brand header --}}
             <div class="h-14 px-4 flex items-center justify-between border-b border-border shrink-0">
                 <a href="{{ \Illuminate\Support\Facades\Route::has('dashboard') ? route('dashboard') : url('/') }}" class="flex items-center gap-2.5 min-w-0">
-                    <span class="w-7 h-7 rounded-md bg-accent-strong flex items-center justify-center shrink-0">
-                        <x-lucide-boxes class="w-4 h-4 text-white" stroke-width="1.75" />
-                    </span>
+                    <img
+                        src="{{ asset('aarambh-logo.jpeg') }}"
+                        alt="Aarambh Billing"
+                        class="h-8 w-auto max-w-[96px] object-contain rounded shrink-0"
+                    />
                     <div class="min-w-0 leading-tight">
-                        <span class="block text-sm font-semibold text-ink truncate">BMS Ledger</span>
+                        <span class="block text-sm font-semibold text-ink truncate">Aarambh Billing</span>
                         <span class="block text-[11px] text-ink-muted truncate">Wholesale &amp; GST ERP</span>
                     </div>
                 </a>

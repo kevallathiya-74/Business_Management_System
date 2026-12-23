@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="mb-6">
-        <h1 class="text-lg font-semibold text-ink">Sign in to your workspace</h1>
+        <h1 class="text-lg font-semibold text-ink">Sign in to Aarambh Billing</h1>
         <p class="mt-1 text-xs text-ink-muted">
             Access branch inventory, GST invoicing, and stock ledgers
         </p>

@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@hasSection('title')@yield('title') — {{ config('app.name', 'Business Management System') }}@else{{ $title ?? config('app.name', 'Business Management System') }}@endif</title>
+    <title>@hasSection('title')@yield('title') — {{ config('app.name', 'Aarambh Billing') }}@else{{ $title ?? config('app.name', 'Aarambh Billing') }}@endif</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('aarambh-logo.jpeg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,13 +17,17 @@
 <body class="bg-canvas text-ink antialiased">
     <div class="min-h-screen flex flex-col justify-center items-center px-4 py-10">
         {{-- Brand mark --}}
-        <div class="mb-6 flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-lg bg-accent-strong flex items-center justify-center">
-                <x-lucide-boxes class="w-4 h-4 text-white" stroke-width="1.75" />
-            </span>
+        <div class="mb-6 flex flex-col items-center text-center gap-2">
+            <a href="{{ route('home') }}" class="inline-flex items-center justify-center rounded-xl bg-surface border border-border px-4 py-2.5 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <img
+                    src="{{ asset('aarambh-logo.jpeg') }}"
+                    alt="Aarambh Billing"
+                    class="h-10 w-auto object-contain"
+                />
+            </a>
             <div class="leading-tight">
-                <span class="block text-base font-semibold text-ink">BMS Ledger</span>
-                <span class="block text-xs text-ink-muted">Wholesale Inventory &amp; GST ERP</span>
+                <span class="block text-base font-semibold tracking-tight text-ink">Aarambh Billing</span>
+                <span class="block text-xs text-ink-muted">Wholesale Inventory &amp; GST Billing</span>
             </div>
         </div>
 
@@ -36,7 +41,7 @@
         </div>
 
         <p class="mt-6 text-xs text-ink-muted">
-            {{ config('app.name', 'Business Management System') }} &middot; Multi-branch inventory &amp; invoicing
+            Aarambh Billing &middot; Multi-branch inventory &amp; GST invoicing
         </p>
     </div>
 </body>
