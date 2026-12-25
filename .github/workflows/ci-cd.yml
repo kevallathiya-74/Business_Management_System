@@ -92,6 +92,7 @@ jobs:
             --exclude="storage/framework/cache/data/*" \
             --exclude="storage/framework/sessions/*" \
             --exclude="storage/framework/views/*" \
+            --exclude="bootstrap/cache/*.php" \
             --exclude=".phpunit*" \
             --exclude=".agents" \
             --exclude="AGENTS.md" \
@@ -150,15 +151,20 @@ jobs:
             sudo -u nginx php artisan down --retry=60 || true
             trap 'sudo -u nginx php artisan up || true' EXIT
 
-            sudo chown -R "${USER}:nginx" /var/www/bms
+            sudo chown -R ec2-user:nginx /var/www/bms
             sudo tar -xzf /tmp/bms-release.tar.gz -C /var/www/bms
             rm -f /tmp/bms-release.tar.gz
 
+            sudo rm -f /var/www/bms/bootstrap/cache/*.php
             mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app/public bootstrap/cache
-            composer install --no-dev --optimize-autoloader --no-interaction
-            php artisan migrate --force
-            php artisan optimize:clear
-            php artisan optimize
+            sudo chown -R nginx:nginx /var/www/bms/storage /var/www/bms/bootstrap/cache
+            sudo chmod -R 775 /var/www/bms/storage /var/www/bms/bootstrap/cache
+
+            composer install --no-dev --no-scripts --optimize-autoloader --no-interaction
+            sudo -u nginx php artisan package:discover --ansi
+            sudo -u nginx php artisan migrate --force
+            sudo -u nginx php artisan optimize:clear
+            sudo -u nginx php artisan optimize
 
             sudo chown -R root:nginx /var/www/bms
             sudo chmod 640 /var/www/bms/.env
