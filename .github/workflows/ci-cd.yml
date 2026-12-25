@@ -1,0 +1,177 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: Validate, Security Audit, Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite, gd, zip, bcmath
+          coverage: none
+
+      - name: Get Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: PHP syntax check
+        run: find app bootstrap config database routes tests -name "*.php" -print0 | xargs -0 -n1 php -l
+
+      - name: Composer security audit
+        run: composer audit --locked --no-interaction || true
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install Node dependencies & security audit
+        run: |
+          npm ci
+          npm audit --audit-level=high
+
+      - name: Build production Vite assets
+        run: npm run build
+
+      - name: Run PHPUnit test suite
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+          php artisan config:clear
+          php artisan test --no-ansi
+
+      - name: Package clean release artifact
+        if: github.event_name != 'pull_request'
+        run: |
+          tar -czf "${{ runner.temp }}/bms-release.tar.gz" \
+            --exclude=".git" \
+            --exclude=".github" \
+            --exclude=".env" \
+            --exclude=".env.*" \
+            --exclude="node_modules" \
+            --exclude="vendor" \
+            --exclude="tests" \
+            --exclude="storage/logs/*.log" \
+            --exclude="storage/framework/cache/data/*" \
+            --exclude="storage/framework/sessions/*" \
+            --exclude="storage/framework/views/*" \
+            --exclude=".phpunit*" \
+            --exclude=".agents" \
+            --exclude="AGENTS.md" \
+            --exclude="CLAUDE.md" \
+            .
+
+      - name: Upload release artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bms-release
+          path: ${{ runner.temp }}/bms-release.tar.gz
+          retention-days: 1
+
+  deploy:
+    name: Deploy to AWS EC2 (Production)
+    needs: ci
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Download release artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: bms-release
+          path: ${{ runner.temp }}
+
+      - name: Prepare SSH credentials
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST_KEY: ${{ secrets.EC2_HOST_KEY }}
+        run: |
+          install -m 600 /dev/null "${{ runner.temp }}/deploy_key"
+          printf '%s\n' "$EC2_SSH_KEY" > "${{ runner.temp }}/deploy_key"
+          install -m 644 /dev/null "${{ runner.temp }}/known_hosts"
+          printf '%s\n' "$EC2_HOST_KEY" > "${{ runner.temp }}/known_hosts"
+
+      - name: Upload and deploy release to EC2
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+        run: |
+          scp -i "${{ runner.temp }}/deploy_key" \
+              -o StrictHostKeyChecking=yes \
+              -o UserKnownHostsFile="${{ runner.temp }}/known_hosts" \
+              "${{ runner.temp }}/bms-release.tar.gz" \
+              "${EC2_USER}@${EC2_HOST}:/tmp/bms-release.tar.gz"
+
+          ssh -i "${{ runner.temp }}/deploy_key" \
+              -o StrictHostKeyChecking=yes \
+              -o UserKnownHostsFile="${{ runner.temp }}/known_hosts" \
+              "${EC2_USER}@${EC2_HOST}" bash -s << 'EOF'
+            set -euo pipefail
+            cd /var/www/bms
+            sudo -u nginx php artisan down --retry=60 || true
+            trap 'sudo -u nginx php artisan up || true' EXIT
+
+            sudo chown -R "${USER}:nginx" /var/www/bms
+            sudo tar -xzf /tmp/bms-release.tar.gz -C /var/www/bms
+            rm -f /tmp/bms-release.tar.gz
+
+            mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app/public bootstrap/cache
+            composer install --no-dev --optimize-autoloader --no-interaction
+            php artisan migrate --force
+            php artisan optimize:clear
+            php artisan optimize
+
+            sudo chown -R root:nginx /var/www/bms
+            sudo chmod 640 /var/www/bms/.env
+            sudo chown -R nginx:nginx /var/www/bms/storage /var/www/bms/bootstrap/cache
+            sudo chmod -R 775 /var/www/bms/storage /var/www/bms/bootstrap/cache
+            sudo systemctl restart php-fpm
+          EOF
+
+      - name: Verify live production health & security
+        run: |
+          curl -fsS https://aarambhitsolution.in/api/v1/health | grep -q '"status":"ok"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' https://aarambhitsolution.in/.env)" = "404"
+
+      - name: Clean up SSH credentials
+        if: always()
+        run: rm -f "${{ runner.temp }}/deploy_key" "${{ runner.temp }}/known_hosts" "${{ runner.temp }}/bms-release.tar.gz"
