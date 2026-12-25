@@ -94,7 +94,7 @@ class ReportController extends Controller
             $meta['note'] = $data['accounting_basis_note'] ?? '';
         }
 
-        $filename = "bms_{$report}_" . now()->format('Ymd_His');
+        $filename = "bms_{$report}_".now()->format('Ymd_His');
 
         return match ($format) {
             'xlsx' => $this->exportService->exportXlsx($filename, $headings, $rows, $totalsRow, $meta),
@@ -228,7 +228,7 @@ class ReportController extends Controller
                 ['Total Operating Expenses (Excl. Tax)', number_format($data['total_operating_expenses'], 2, '.', '')],
             ];
             foreach ($data['expense_breakdown'] as $exp) {
-                $rows[] = ['  Expense: ' . $exp['category_name'], number_format($exp['amount_excl_tax'], 2, '.', '')];
+                $rows[] = ['  Expense: '.$exp['category_name'], number_format($exp['amount_excl_tax'], 2, '.', '')];
             }
             $totalsRow = ['Net Accrual Profit / (Loss)', number_format($data['net_profit'], 2, '.', '')];
 
@@ -255,7 +255,7 @@ class ReportController extends Controller
             'purchases' => [
                 ['Invoice #', 'Supplier Inv #', 'Date', 'Supplier', 'Branch', 'Warehouse', 'Taxable', 'GST', 'Total'],
                 $rows->map(fn ($r) => [$r->invoice_number, $r->supplier_invoice_number ?? '—', $r->invoice_date, $r->supplier_name, $r->branch_name, $r->warehouse_name, number_format((float) $r->taxable_amount, 2, '.', ''), number_format((float) $r->total_tax, 2, '.', ''), number_format((float) $r->total_amount, 2, '.', '')])->all(),
-                ['Total', '', '', ($t['invoice_count'] ?? 0) . ' invoices', '', '', number_format($t['taxable_amount'] ?? 0, 2, '.', ''), number_format($t['total_tax'] ?? 0, 2, '.', ''), number_format($t['total_amount'] ?? 0, 2, '.', '')],
+                ['Total', '', '', ($t['invoice_count'] ?? 0).' invoices', '', '', number_format($t['taxable_amount'] ?? 0, 2, '.', ''), number_format($t['total_tax'] ?? 0, 2, '.', ''), number_format($t['total_amount'] ?? 0, 2, '.', '')],
             ],
             'stock' => [
                 ['SKU', 'Product', 'Category', 'Unit', 'Branch', 'Warehouse', 'On Hand', 'Reserved', 'Available', 'Reorder Level', 'WAC', 'Stock Value'],
@@ -270,7 +270,7 @@ class ReportController extends Controller
             'expenses' => [
                 ['Expense #', 'Date', 'Title', 'Category', 'Branch', 'Ref #', 'Amount (Excl. Tax)', 'Tax', 'Total'],
                 $rows->map(fn ($r) => [$r->expense_number, $r->expense_date, $r->title, $r->category_name, $r->branch_name, $r->reference_number ?? '—', number_format((float) $r->amount, 2, '.', ''), number_format((float) $r->tax_amount, 2, '.', ''), number_format((float) $r->total_amount, 2, '.', '')])->all(),
-                ['Total', '', '', ($t['expense_count'] ?? 0) . ' expenses', '', '', number_format($t['amount'] ?? 0, 2, '.', ''), number_format($t['tax_amount'] ?? 0, 2, '.', ''), number_format($t['total_amount'] ?? 0, 2, '.', '')],
+                ['Total', '', '', ($t['expense_count'] ?? 0).' expenses', '', '', number_format($t['amount'] ?? 0, 2, '.', ''), number_format($t['tax_amount'] ?? 0, 2, '.', ''), number_format($t['total_amount'] ?? 0, 2, '.', '')],
             ],
             'product-sales' => [
                 ['SKU', 'Product', 'Category', 'Unit', 'Qty Sold', 'Taxable', 'GST', 'Total'],
@@ -294,7 +294,7 @@ class ReportController extends Controller
             ],
             'growth-analytics' => [
                 ['Month', 'Sales (Excl. GST)', 'Sales Total', 'Purchases Total', 'Expenses Total', 'MoM Sales Growth %'],
-                $rows->map(fn ($r) => [$r->period_month, number_format((float) $r->sales_excl_gst, 2, '.', ''), number_format((float) $r->sales_total, 2, '.', ''), number_format((float) $r->purchase_total, 2, '.', ''), number_format((float) $r->expense_total, 2, '.', ''), $r->mom_growth_pct !== null ? number_format((float) $r->mom_growth_pct, 2, '.', '') . '%' : '—'])->all(),
+                $rows->map(fn ($r) => [$r->period_month, number_format((float) $r->sales_excl_gst, 2, '.', ''), number_format((float) $r->sales_total, 2, '.', ''), number_format((float) $r->purchase_total, 2, '.', ''), number_format((float) $r->expense_total, 2, '.', ''), $r->mom_growth_pct !== null ? number_format((float) $r->mom_growth_pct, 2, '.', '').'%' : '—'])->all(),
                 ['Total', number_format($t['sales_excl_gst'] ?? 0, 2, '.', ''), number_format($t['sales_total'] ?? 0, 2, '.', ''), number_format($t['purchase_total'] ?? 0, 2, '.', ''), number_format($t['expense_total'] ?? 0, 2, '.', ''), '—'],
             ],
             'customer-ledger' => [

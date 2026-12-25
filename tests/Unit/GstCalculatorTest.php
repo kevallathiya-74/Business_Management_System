@@ -13,7 +13,7 @@ class GstCalculatorTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->calculator = new GstCalculatorService();
+        $this->calculator = new GstCalculatorService;
     }
 
     public function test_detects_intra_state_and_inter_state_supply(): void

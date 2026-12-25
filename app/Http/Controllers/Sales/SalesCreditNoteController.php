@@ -96,7 +96,7 @@ class SalesCreditNoteController extends Controller
         $pdf = Pdf::loadView('sales.credit-notes.pdf', ['creditNote' => $salesCreditNote])
             ->setPaper('a4', 'portrait');
 
-        $filename = preg_replace('/[^A-Za-z0-9\-_]/', '_', $salesCreditNote->credit_note_number) . '.pdf';
+        $filename = preg_replace('/[^A-Za-z0-9\-_]/', '_', $salesCreditNote->credit_note_number).'.pdf';
 
         return $pdf->download($filename);
     }

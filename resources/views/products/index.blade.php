@@ -22,8 +22,27 @@
 @endsection
 
 @section('content')
-    <x-card padding="none">
-        <div class="p-4 border-b border-border">
+    @php
+        $pageProductIds = $products->pluck('id')->values()->all();
+    @endphp
+    <x-card
+        padding="none"
+        x-data="{
+            selectedIds: [],
+            pageIds: @js($pageProductIds),
+            get allSelected() {
+                return this.pageIds.length > 0 && this.pageIds.every(id => this.selectedIds.includes(id));
+            },
+            toggleAll(checked) {
+                if (checked) {
+                    this.selectedIds = [...new Set([...this.selectedIds, ...this.pageIds])];
+                } else {
+                    this.selectedIds = this.selectedIds.filter(id => !this.pageIds.includes(id));
+                }
+            }
+        }"
+    >
+        <div class="p-4 border-b border-border space-y-3">
             <form method="GET" action="{{ route('products.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 <x-input name="search" :value="$search" placeholder="Search name, SKU, barcode...">
                     <x-slot:leading>
@@ -61,6 +80,25 @@
                     @endif
                 </div>
             </form>
+
+            @if (!$products->isEmpty())
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/60">
+                    <span class="text-xs text-ink-muted" x-text="selectedIds.length ? selectedIds.length + ' product(s) selected' : 'Select products to print barcode labels'"></span>
+                    <form method="GET" action="{{ route('products.labels') }}" class="inline-flex items-center">
+                        <template x-for="id in selectedIds" :key="id">
+                            <input type="hidden" name="ids[]" :value="id" />
+                        </template>
+                        <button
+                            type="submit"
+                            :disabled="selectedIds.length === 0"
+                            class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-border bg-surface text-xs font-medium text-ink hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                            <x-lucide-printer class="w-3.5 h-3.5" stroke-width="1.5" />
+                            <span>Print Barcodes</span>
+                        </button>
+                    </form>
+                </div>
+            @endif
         </div>
 
         @if ($products->isEmpty())
@@ -78,6 +116,15 @@
         @else
             <x-table>
                 <x-slot:head>
+                    <th class="px-4 py-3 w-10">
+                        <input
+                            type="checkbox"
+                            aria-label="Select all products"
+                            :checked="allSelected"
+                            @change="toggleAll($event.target.checked)"
+                            class="w-4 h-4 rounded border-border text-accent-strong focus:ring-emerald-600/20"
+                        />
+                    </th>
                     <th class="px-5 py-3">SKU</th>
                     <th class="px-5 py-3">Product</th>
                     <th class="px-5 py-3">Category</th>
@@ -95,6 +142,15 @@
                         $isLow = $product->track_inventory && $stockQty <= (float) $product->reorder_level;
                     @endphp
                     <tr class="hover:bg-slate-50/60 transition-colors">
+                        <td class="px-4 py-3.5">
+                            <input
+                                type="checkbox"
+                                value="{{ $product->id }}"
+                                x-model.number="selectedIds"
+                                aria-label="Select {{ $product->name }}"
+                                class="w-4 h-4 rounded border-border text-accent-strong focus:ring-emerald-600/20"
+                            />
+                        </td>
                         <td class="px-5 py-3.5 font-mono text-xs font-medium text-ink">{{ $product->sku }}</td>
                         <td class="px-5 py-3.5">
                             <a href="{{ route('products.show', $product) }}" class="font-medium text-ink hover:text-accent-strong transition-colors">

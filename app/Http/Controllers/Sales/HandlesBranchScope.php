@@ -115,6 +115,7 @@ trait HandlesBranchScope
             'productPayload' => $products->map(fn (Product $p) => [
                 'id' => (string) $p->id,
                 'sku' => $p->sku,
+                'barcode' => $p->barcode,
                 'name' => $p->name,
                 'unit' => $p->unit?->short_name ?? '',
                 'hsn_code' => $p->hsnCode?->code ?? '',

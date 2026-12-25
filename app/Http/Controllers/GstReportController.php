@@ -58,9 +58,9 @@ class GstReportController extends Controller
             $section === 'hsn' ? 'GST HSN-wise Summary' : 'GST Branch & Date-wise Output Register',
             $context
         );
-        $meta['note'] = 'Net Output GST: INR ' . number_format($gstData['output']['total_tax'], 2)
-            . ' | Net Input GST: INR ' . number_format($gstData['input']['total_tax'], 2)
-            . ' | Net GST Liability: INR ' . number_format($gstData['net_liability'], 2);
+        $meta['note'] = 'Net Output GST: INR '.number_format($gstData['output']['total_tax'], 2)
+            .' | Net Input GST: INR '.number_format($gstData['input']['total_tax'], 2)
+            .' | Net GST Liability: INR '.number_format($gstData['net_liability'], 2);
 
         if ($section === 'hsn') {
             $headings = ['HSN Code', 'Description', 'Qty', 'Taxable', 'CGST', 'SGST', 'IGST', 'Cess', 'Total Tax', 'Total Amount'];
@@ -88,7 +88,7 @@ class GstReportController extends Controller
                 number_format((float) $gstData['hsn_rows']->sum('total_tax'), 2, '.', ''),
                 number_format((float) $gstData['hsn_rows']->sum('total_amount'), 2, '.', ''),
             ];
-            $filename = 'bms_gst_hsn_' . now()->format('Ymd_His');
+            $filename = 'bms_gst_hsn_'.now()->format('Ymd_His');
         } else {
             $headings = ['Date', 'Branch', 'GSTIN', 'Invoices', 'Taxable', 'CGST', 'SGST', 'IGST', 'Cess', 'Total Tax'];
             $rows = $gstData['rows']->map(fn ($r) => [
@@ -115,7 +115,7 @@ class GstReportController extends Controller
                 number_format((float) $gstData['rows']->sum('cess_amount'), 2, '.', ''),
                 number_format((float) $gstData['rows']->sum('total_tax'), 2, '.', ''),
             ];
-            $filename = 'bms_gst_report_' . now()->format('Ymd_His');
+            $filename = 'bms_gst_report_'.now()->format('Ymd_His');
         }
 
         return match ($format) {

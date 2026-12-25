@@ -21,6 +21,12 @@
         </div>
         <div class="flex items-center gap-2">
             <x-button :href="route('products.index')" variant="secondary">Back</x-button>
+            @if ($product->barcode)
+                <x-button :href="route('products.labels', ['ids' => [$product->id]])" variant="secondary">
+                    <x-lucide-printer class="w-4 h-4" stroke-width="1.5" />
+                    <span>Print Label</span>
+                </x-button>
+            @endif
             @can('products.edit')
                 <x-button :href="route('products.edit', $product)">
                     <x-lucide-pencil class="w-4 h-4" stroke-width="1.5" />
@@ -76,10 +82,19 @@
                     <dt class="text-xs font-medium text-ink-muted">Barcode / MRP</dt>
                     <dd class="mt-1 font-mono text-ink">
                         {{ $product->barcode ?? '—' }}
+                        @if ($product->barcode)
+                            <span class="text-xs text-ink-muted font-sans">({{ $product->barcode_format ?? 'CODE_128' }} · {{ ucfirst($product->barcode_source ?? 'system') }})</span>
+                        @endif
                         @if ($product->mrp)
                             · MRP ₹{{ number_format((float) $product->mrp, 2) }}
                         @endif
                     </dd>
+                    @if ($barcodeSvg)
+                        <div class="mt-3 inline-flex flex-col items-center rounded-lg border border-border bg-white p-2.5">
+                            <div class="max-w-full overflow-x-auto">{!! $barcodeSvg !!}</div>
+                            <span class="mt-1 text-xs font-mono text-ink-secondary">{{ $product->barcode }}</span>
+                        </div>
+                    @endif
                 </div>
                 @if ($product->description)
                     <div class="sm:col-span-2 lg:col-span-3">

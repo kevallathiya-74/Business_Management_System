@@ -27,13 +27,187 @@
             placeholder="e.g. BOLT-M10-50"
         />
 
-        <x-input
-            label="Barcode"
-            name="barcode"
-            :value="$product->barcode ?? ''"
-            mono
-            placeholder="Optional EAN / UPC"
-        />
+        <div
+            class="sm:col-span-2 lg:col-span-3 rounded-xl border border-border bg-slate-50/60 p-4 space-y-4"
+            x-data="{
+                barcode: @js(old('barcode', $product->barcode ?? '')),
+                format: @js(old('barcode_format', $product->barcode_format ?? 'CODE_128')),
+                source: @js(old('barcode_source', $product->barcode_source ?? 'system')),
+                productId: @js($product->id ?? null),
+                previewSvg: '',
+                previewCode: '',
+                previewError: '',
+                loading: false,
+                isGenerated: false,
+                timer: null,
+                init() {
+                    this.syncFromSkuInput();
+                    const skuEl = document.getElementById('sku');
+                    if (skuEl) {
+                        skuEl.addEventListener('input', () => this.schedulePreview());
+                    }
+                    if (this.barcode) {
+                        this.fetchPreview();
+                    }
+                },
+                syncFromSkuInput() {
+                    const barcodeEl = document.getElementById('barcode');
+                    if (barcodeEl && !this.barcode) {
+                        this.barcode = barcodeEl.value || '';
+                    }
+                },
+                schedulePreview() {
+                    clearTimeout(this.timer);
+                    this.timer = setTimeout(() => this.fetchPreview(), 250);
+                },
+                async fetchPreview(forceGenerate = false) {
+                    const skuEl = document.getElementById('sku');
+                    const skuVal = skuEl ? skuEl.value.trim() : '';
+                    const barcodeVal = forceGenerate ? '' : (this.barcode || '').trim();
+
+                    if (!barcodeVal && !(this.source === 'system' && this.format === 'CODE_128')) {
+                        this.previewSvg = '';
+                        this.previewCode = '';
+                        this.previewError = '';
+                        this.isGenerated = false;
+                        return;
+                    }
+
+                    this.loading = true;
+                    this.previewError = '';
+
+                    try {
+                        const params = new URLSearchParams({
+                            barcode: barcodeVal,
+                            sku: skuVal,
+                            barcode_format: this.format,
+                            barcode_source: this.source,
+                        });
+                        if (this.productId) {
+                            params.set('product_id', String(this.productId));
+                        }
+
+                        const response = await fetch(`{{ route('products.barcode-preview') }}?${params.toString()}`, {
+                            headers: { 'Accept': 'application/json' },
+                        });
+                        const data = await response.json();
+
+                        if (!response.ok) {
+                            this.previewSvg = '';
+                            this.previewCode = '';
+                            this.previewError = data.message || 'Invalid barcode.';
+                            this.isGenerated = false;
+                            return;
+                        }
+
+                        this.previewSvg = data.svg || '';
+                        this.previewCode = data.barcode || '';
+                        this.isGenerated = Boolean(data.is_generated);
+                        if (forceGenerate && data.barcode) {
+                            this.barcode = data.barcode;
+                        }
+                    } catch (e) {
+                        this.previewError = 'Unable to load barcode preview.';
+                    } finally {
+                        this.loading = false;
+                    }
+                }
+            }"
+        >
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Barcode &amp; Label Preview</h3>
+                    <p class="text-xs text-ink-muted">Leave barcode blank on System + CODE_128 to auto-generate on save.</p>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-200 self-start sm:self-auto">
+                    Preview (Not Saved)
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <x-select
+                    label="Barcode source"
+                    name="barcode_source"
+                    x-model="source"
+                    @change="schedulePreview()"
+                >
+                    <option value="system" @selected(old('barcode_source', $product->barcode_source ?? 'system') === 'system')>
+                        System (Internal)
+                    </option>
+                    <option value="manufacturer" @selected(old('barcode_source', $product->barcode_source ?? 'system') === 'manufacturer')>
+                        Manufacturer (EAN / UPC)
+                    </option>
+                </x-select>
+
+                <x-select
+                    label="Barcode format"
+                    name="barcode_format"
+                    x-model="format"
+                    @change="schedulePreview()"
+                >
+                    <option value="CODE_128" @selected(old('barcode_format', $product->barcode_format ?? 'CODE_128') === 'CODE_128')>
+                        CODE 128
+                    </option>
+                    <option value="EAN_13" @selected(old('barcode_format', $product->barcode_format ?? 'CODE_128') === 'EAN_13')>
+                        EAN-13 (13 digits)
+                    </option>
+                    <option value="EAN_8" @selected(old('barcode_format', $product->barcode_format ?? 'CODE_128') === 'EAN_8')>
+                        EAN-8 (8 digits)
+                    </option>
+                </x-select>
+
+                <div class="space-y-1.5">
+                    <label for="barcode" class="block text-xs font-medium text-ink-secondary">Barcode</label>
+                    <div class="flex items-center gap-2">
+                        <input
+                            id="barcode"
+                            name="barcode"
+                            type="text"
+                            x-model="barcode"
+                            @input="schedulePreview()"
+                            value="{{ old('barcode', $product->barcode ?? '') }}"
+                            placeholder="Auto-generated or enter code"
+                            class="block w-full h-9 rounded-lg border bg-surface px-3 text-sm font-mono text-ink placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-700 {{ $errors->has('barcode') ? 'border-red-500' : 'border-border' }}"
+                        />
+                        <button
+                            type="button"
+                            x-show="source === 'system' && format === 'CODE_128'"
+                            @click="fetchPreview(true)"
+                            :disabled="loading"
+                            :aria-busy="loading ? 'true' : 'false'"
+                            class="h-9 px-3 rounded-lg border border-border bg-surface text-xs font-medium text-ink hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                            <span x-show="!loading">Generate</span>
+                            <span x-show="loading" x-cloak class="inline-flex items-center gap-1.5">
+                                <span class="bms-spinner" aria-hidden="true"></span>
+                                <span>Generating...</span>
+                            </span>
+                        </button>
+                    </div>
+                    @error('barcode')
+                        <p class="text-xs text-red-700">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+
+            <div class="rounded-lg border border-dashed border-border bg-white p-3 min-h-[84px] flex flex-col items-center justify-center text-center">
+                <template x-if="loading">
+                    <span class="text-xs text-ink-muted">Generating preview...</span>
+                </template>
+                <template x-if="!loading && previewError">
+                    <span class="text-xs text-red-700" x-text="previewError"></span>
+                </template>
+                <template x-if="!loading && !previewError && previewSvg">
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="max-w-full overflow-x-auto" x-html="previewSvg"></div>
+                        <span class="text-xs font-mono text-ink-secondary" x-text="previewCode"></span>
+                    </div>
+                </template>
+                <template x-if="!loading && !previewError && !previewSvg">
+                    <span class="text-xs text-ink-muted">Enter a barcode or click Generate to preview.</span>
+                </template>
+            </div>
+        </div>
 
         <x-select label="Category" name="category_id" placeholder="Select category">
             @foreach ($categories as $category)

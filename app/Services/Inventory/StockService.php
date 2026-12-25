@@ -13,6 +13,7 @@ use RuntimeException;
 class StockService
 {
     private const SCALE = 4;
+
     private const CALC_SCALE = 8;
 
     /**
@@ -177,7 +178,7 @@ class StockService
                 'warehouse_id' => $warehouseId,
                 'product_id' => $productId,
                 'movement_type' => $movementType,
-                'quantity' => '-' . $qtyStr,
+                'quantity' => '-'.$qtyStr,
                 'unit_cost' => $movementUnitCost,
                 'reference_type' => $referenceType,
                 'reference_id' => $referenceId,
@@ -303,12 +304,12 @@ class StockService
             $abs = '0';
         }
 
-        $factor = '0.' . str_repeat('0', $precision) . '5';
+        $factor = '0.'.str_repeat('0', $precision).'5';
         $adjusted = bcadd($abs, $factor, $precision + 2);
         $rounded = bcadd($adjusted, '0', $precision);
 
         if ($negative && bccomp($rounded, '0', $precision) !== 0) {
-            return '-' . $rounded;
+            return '-'.$rounded;
         }
 
         return $rounded;

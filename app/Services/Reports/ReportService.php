@@ -146,7 +146,7 @@ class ReportService
                 });
             })
             ->when(! empty($filters['search']), function ($q) use ($filters) {
-                $term = '%' . trim((string) $filters['search']) . '%';
+                $term = '%'.trim((string) $filters['search']).'%';
                 $q->where(fn ($sq) => $sq
                     ->where('purchase_invoices.invoice_number', 'like', $term)
                     ->orWhere('purchase_invoices.supplier_invoice_number', 'like', $term)
@@ -404,7 +404,7 @@ class ReportService
             ->when(! empty($filters['date_from']), fn ($q) => $q->whereDate('sales_invoices.invoice_date', '>=', $filters['date_from']))
             ->when(! empty($filters['date_to']), fn ($q) => $q->whereDate('sales_invoices.invoice_date', '<=', $filters['date_to']))
             ->when(! empty($filters['search']), function ($q) use ($filters) {
-                $term = '%' . trim((string) $filters['search']) . '%';
+                $term = '%'.trim((string) $filters['search']).'%';
                 $q->where(fn ($sq) => $sq->where('branches.name', 'like', $term)->orWhere('branches.gstin', 'like', $term));
             })
             ->groupBy('sales_invoices.invoice_date', 'branches.id', 'branches.name', 'branches.gstin')
@@ -499,7 +499,7 @@ class ReportService
             ->when(! empty($filters['date_to']), fn ($q) => $q->whereDate('expenses.expense_date', '<=', $filters['date_to']))
             ->when(! empty($filters['category_id']), fn ($q) => $q->where('expenses.expense_category_id', (int) $filters['category_id']))
             ->when(! empty($filters['search']), function ($q) use ($filters) {
-                $term = '%' . trim((string) $filters['search']) . '%';
+                $term = '%'.trim((string) $filters['search']).'%';
                 $q->where(fn ($sq) => $sq
                     ->where('expenses.expense_number', 'like', $term)
                     ->orWhere('expenses.title', 'like', $term)
@@ -682,7 +682,7 @@ class ReportService
             ->whereIn('branches.id', $safeBranches)
             ->whereNull('branches.deleted_at')
             ->when(! empty($filters['search']), function ($q) use ($filters) {
-                $term = '%' . trim((string) $filters['search']) . '%';
+                $term = '%'.trim((string) $filters['search']).'%';
                 $q->where(fn ($sq) => $sq->where('branches.name', 'like', $term)->orWhere('branches.code', 'like', $term));
             })
             ->selectRaw('
@@ -765,7 +765,7 @@ class ReportService
             ->whereNull('warehouses.deleted_at')
             ->when(! empty($filters['warehouse_id']), fn ($q) => $q->where('warehouses.id', (int) $filters['warehouse_id']))
             ->when(! empty($filters['search']), function ($q) use ($filters) {
-                $term = '%' . trim((string) $filters['search']) . '%';
+                $term = '%'.trim((string) $filters['search']).'%';
                 $q->where(fn ($sq) => $sq->where('warehouses.name', 'like', $term)->orWhere('warehouses.code', 'like', $term));
             })
             ->selectRaw('
@@ -944,7 +944,7 @@ class ReportService
             ->where('customers.business_id', $businessId)
             ->whereNull('customers.deleted_at')
             ->when(! empty($filters['search']), function ($q) use ($filters) {
-                $term = '%' . trim((string) $filters['search']) . '%';
+                $term = '%'.trim((string) $filters['search']).'%';
                 $q->where(fn ($sq) => $sq
                     ->where('customers.name', 'like', $term)
                     ->orWhere('customers.company_name', 'like', $term)
@@ -1035,7 +1035,7 @@ class ReportService
             ->where('suppliers.business_id', $businessId)
             ->whereNull('suppliers.deleted_at')
             ->when(! empty($filters['search']), function ($q) use ($filters) {
-                $term = '%' . trim((string) $filters['search']) . '%';
+                $term = '%'.trim((string) $filters['search']).'%';
                 $q->where(fn ($sq) => $sq
                     ->where('suppliers.name', 'like', $term)
                     ->orWhere('suppliers.company_name', 'like', $term)
@@ -1104,7 +1104,7 @@ class ReportService
                 });
             })
             ->when(! empty($filters['search']), function ($q) use ($filters) {
-                $term = '%' . trim((string) $filters['search']) . '%';
+                $term = '%'.trim((string) $filters['search']).'%';
                 $q->where('sales_invoices.invoice_number', 'like', $term);
             });
     }
@@ -1151,7 +1151,7 @@ class ReportService
             ->when(! empty($filters['product_id']), fn ($q) => $q->where('products.id', (int) $filters['product_id']))
             ->when(! empty($filters['category_id']), fn ($q) => $q->where('products.category_id', (int) $filters['category_id']))
             ->when(! empty($filters['search']), function ($q) use ($filters) {
-                $term = '%' . trim((string) $filters['search']) . '%';
+                $term = '%'.trim((string) $filters['search']).'%';
                 $q->where(fn ($sq) => $sq
                     ->where('products.name', 'like', $term)
                     ->orWhere('products.sku', 'like', $term)
@@ -1177,7 +1177,7 @@ class ReportService
             ->when(! empty($filters['product_id']), fn ($q) => $q->where('products.id', (int) $filters['product_id']))
             ->when(! empty($filters['category_id']), fn ($q) => $q->where('products.category_id', (int) $filters['category_id']))
             ->when(! empty($filters['search']), function ($q) use ($filters) {
-                $term = '%' . trim((string) $filters['search']) . '%';
+                $term = '%'.trim((string) $filters['search']).'%';
                 $q->where(fn ($sq) => $sq
                     ->where('products.name', 'like', $term)
                     ->orWhere('products.sku', 'like', $term)

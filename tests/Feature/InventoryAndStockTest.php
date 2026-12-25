@@ -25,10 +25,15 @@ class InventoryAndStockTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private Business $business;
+
     private Warehouse $whA;
+
     private Warehouse $whB;
+
     private Product $product;
+
     private StockService $stockService;
 
     protected function setUp(): void

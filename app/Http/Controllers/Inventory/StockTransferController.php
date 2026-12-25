@@ -104,16 +104,16 @@ class StockTransferController extends Controller
             ->findOrFail($validated['to_warehouse_id']);
 
         $transfer = DB::transaction(function () use ($request, $businessId, $fromWarehouse, $toWarehouse, $validated): StockTransfer {
-            $prefix = 'TRF-' . now()->format('Ym') . '-';
+            $prefix = 'TRF-'.now()->format('Ym').'-';
             $lastNumber = StockTransfer::withTrashed()
                 ->where('business_id', $businessId)
-                ->where('transfer_number', 'like', $prefix . '%')
+                ->where('transfer_number', 'like', $prefix.'%')
                 ->lockForUpdate()
                 ->orderByDesc('id')
                 ->value('transfer_number');
 
             $nextSeq = $lastNumber ? ((int) substr($lastNumber, strlen($prefix))) + 1 : 1;
-            $transferNumber = $prefix . str_pad((string) $nextSeq, 4, '0', STR_PAD_LEFT);
+            $transferNumber = $prefix.str_pad((string) $nextSeq, 4, '0', STR_PAD_LEFT);
 
             $transfer = StockTransfer::query()->create([
                 'business_id' => $businessId,

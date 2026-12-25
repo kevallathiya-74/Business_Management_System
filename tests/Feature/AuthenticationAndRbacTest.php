@@ -74,7 +74,7 @@ class AuthenticationAndRbacTest extends TestCase
     public function test_login_rate_limiting_blocks_after_five_failed_attempts(): void
     {
         $email = 'ratelimit@bms.local';
-        $key = Str::transliterate(Str::lower($email)) . '|127.0.0.1';
+        $key = Str::transliterate(Str::lower($email)).'|127.0.0.1';
         RateLimiter::clear($key);
 
         for ($i = 0; $i < 5; $i++) {

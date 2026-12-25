@@ -27,7 +27,7 @@ class ExportService
         }
 
         if (in_array($str[0], ["\t", "\r", "\n"], true) || preg_match('/^[\s\x00-\x1F]*[=+\-@]/', $str) === 1) {
-            return "'" . $str;
+            return "'".$str;
         }
 
         return $str;
@@ -51,7 +51,7 @@ class ExportService
         $safeFilename = $this->safeFilename($filename, 'xlsx');
 
         return response()->streamDownload(function () use ($headings, $rows, $totalsRow, $meta): void {
-            $writer = new XlsxWriter();
+            $writer = new XlsxWriter;
             $writer->openToFile('php://output');
 
             $boldStyle = new Style(fontBold: true);
@@ -105,7 +105,7 @@ class ExportService
         $safeFilename = $this->safeFilename($filename, 'csv');
 
         return response()->streamDownload(function () use ($headings, $rows, $totalsRow, $meta): void {
-            $writer = new CsvWriter();
+            $writer = new CsvWriter;
             $writer->openToFile('php://output');
 
             foreach ($this->metadataRows($meta) as $metaRow) {

@@ -102,16 +102,16 @@ class StockAdjustmentController extends Controller
         $warehouse = $this->authorizeWarehouseAccess($request->user(), $businessId, (int) $validated['warehouse_id']);
 
         $adjustment = DB::transaction(function () use ($request, $businessId, $warehouse, $validated): StockAdjustment {
-            $prefix = 'ADJ-' . now()->format('Ym') . '-';
+            $prefix = 'ADJ-'.now()->format('Ym').'-';
             $lastNumber = StockAdjustment::withTrashed()
                 ->where('business_id', $businessId)
-                ->where('adjustment_number', 'like', $prefix . '%')
+                ->where('adjustment_number', 'like', $prefix.'%')
                 ->lockForUpdate()
                 ->orderByDesc('id')
                 ->value('adjustment_number');
 
             $nextSeq = $lastNumber ? ((int) substr($lastNumber, strlen($prefix))) + 1 : 1;
-            $adjustmentNumber = $prefix . str_pad((string) $nextSeq, 4, '0', STR_PAD_LEFT);
+            $adjustmentNumber = $prefix.str_pad((string) $nextSeq, 4, '0', STR_PAD_LEFT);
 
             $adjustment = StockAdjustment::query()->create([
                 'business_id' => $businessId,

@@ -37,7 +37,7 @@ class SupplierController extends Controller
                     'state' => $validated['billing_state'],
                     'state_code' => $validated['billing_state_code'] ?? null,
                     'postal_code' => $validated['billing_postal_code'] ?? null,
-                    'country' => $validated['billing_country'] ?: 'India',
+                    'country' => ($validated['billing_country'] ?? null) ?: 'India',
                     'is_default' => true,
                 ]
             );
@@ -53,7 +53,7 @@ class SupplierController extends Controller
                     'state' => $validated['billing_state'],
                     'state_code' => $validated['billing_state_code'] ?? null,
                     'postal_code' => $validated['billing_postal_code'] ?? null,
-                    'country' => $validated['billing_country'] ?: 'India',
+                    'country' => ($validated['billing_country'] ?? null) ?: 'India',
                     'is_default' => false,
                 ]
             );
@@ -67,7 +67,7 @@ class SupplierController extends Controller
                     'state' => $validated['shipping_state'],
                     'state_code' => $validated['shipping_state_code'] ?? null,
                     'postal_code' => $validated['shipping_postal_code'] ?? null,
-                    'country' => $validated['shipping_country'] ?: 'India',
+                    'country' => ($validated['shipping_country'] ?? null) ?: 'India',
                     'is_default' => false,
                 ]
             );
@@ -160,7 +160,7 @@ class SupplierController extends Controller
         foreach ($supplier->purchaseInvoices as $invoice) {
             $ledgerEntries->push([
                 'date' => $invoice->invoice_date,
-                'sort_at' => $invoice->invoice_date?->format('Y-m-d') . ' ' . ($invoice->created_at?->format('H:i:s') ?? '00:00:00'),
+                'sort_at' => $invoice->invoice_date?->format('Y-m-d').' '.($invoice->created_at?->format('H:i:s') ?? '00:00:00'),
                 'type' => 'Purchase Invoice',
                 'variant' => 'info',
                 'number' => $invoice->invoice_number,
@@ -177,7 +177,7 @@ class SupplierController extends Controller
         foreach ($purchaseReturns as $return) {
             $ledgerEntries->push([
                 'date' => $return->return_date,
-                'sort_at' => $return->return_date?->format('Y-m-d') . ' ' . ($return->created_at?->format('H:i:s') ?? '00:00:00'),
+                'sort_at' => $return->return_date?->format('Y-m-d').' '.($return->created_at?->format('H:i:s') ?? '00:00:00'),
                 'type' => 'Purchase Return',
                 'variant' => 'warning',
                 'number' => $return->return_number,

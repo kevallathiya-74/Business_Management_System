@@ -38,7 +38,7 @@ class CustomerController extends Controller
                     'state' => $validated['billing_state'],
                     'state_code' => $validated['billing_state_code'] ?? null,
                     'postal_code' => $validated['billing_postal_code'] ?? null,
-                    'country' => $validated['billing_country'] ?: 'India',
+                    'country' => ($validated['billing_country'] ?? null) ?: 'India',
                     'is_default' => true,
                 ]
             );
@@ -54,7 +54,7 @@ class CustomerController extends Controller
                     'state' => $validated['billing_state'],
                     'state_code' => $validated['billing_state_code'] ?? null,
                     'postal_code' => $validated['billing_postal_code'] ?? null,
-                    'country' => $validated['billing_country'] ?: 'India',
+                    'country' => ($validated['billing_country'] ?? null) ?: 'India',
                     'is_default' => false,
                 ]
             );
@@ -68,7 +68,7 @@ class CustomerController extends Controller
                     'state' => $validated['shipping_state'],
                     'state_code' => $validated['shipping_state_code'] ?? null,
                     'postal_code' => $validated['shipping_postal_code'] ?? null,
-                    'country' => $validated['shipping_country'] ?: 'India',
+                    'country' => ($validated['shipping_country'] ?? null) ?: 'India',
                     'is_default' => false,
                 ]
             );
@@ -166,7 +166,7 @@ class CustomerController extends Controller
         foreach ($customer->salesInvoices as $invoice) {
             $ledgerEntries->push([
                 'date' => $invoice->invoice_date,
-                'sort_at' => $invoice->invoice_date?->format('Y-m-d') . ' ' . ($invoice->created_at?->format('H:i:s') ?? '00:00:00'),
+                'sort_at' => $invoice->invoice_date?->format('Y-m-d').' '.($invoice->created_at?->format('H:i:s') ?? '00:00:00'),
                 'type' => 'Sales Invoice',
                 'variant' => 'info',
                 'number' => $invoice->invoice_number,
@@ -182,7 +182,7 @@ class CustomerController extends Controller
         foreach ($salesReturns as $return) {
             $ledgerEntries->push([
                 'date' => $return->return_date,
-                'sort_at' => $return->return_date?->format('Y-m-d') . ' ' . ($return->created_at?->format('H:i:s') ?? '00:00:00'),
+                'sort_at' => $return->return_date?->format('Y-m-d').' '.($return->created_at?->format('H:i:s') ?? '00:00:00'),
                 'type' => 'Sales Return',
                 'variant' => 'warning',
                 'number' => $return->return_number,
@@ -198,7 +198,7 @@ class CustomerController extends Controller
         foreach ($salesCreditNotes as $creditNote) {
             $ledgerEntries->push([
                 'date' => $creditNote->credit_note_date,
-                'sort_at' => $creditNote->credit_note_date?->format('Y-m-d') . ' ' . ($creditNote->created_at?->format('H:i:s') ?? '00:00:00'),
+                'sort_at' => $creditNote->credit_note_date?->format('Y-m-d').' '.($creditNote->created_at?->format('H:i:s') ?? '00:00:00'),
                 'type' => 'Credit Note',
                 'variant' => 'neutral',
                 'number' => $creditNote->credit_note_number,

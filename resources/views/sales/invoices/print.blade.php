@@ -90,7 +90,7 @@
                         <td>{{ $idx + 1 }}</td>
                         <td>{{ $item->product?->name }}</td>
                         <td class="mono">{{ $item->hsn_code ?? '—' }}</td>
-                        <td class="num">{{ number_format((float) $item->quantity, 2) }} {{ $item->unit?->short_name }}</td>
+                        <td class="num">{{ number_format((float) $item->quantity, 2) }} </td>
                         <td class="num">{{ number_format((float) $item->unit_price, 2) }}</td>
                         <td class="num">{{ number_format((float) $item->discount_amount, 2) }}</td>
                         <td class="num">{{ number_format((float) $item->taxable_amount, 2) }}</td>

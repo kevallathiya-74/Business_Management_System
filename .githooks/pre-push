@@ -1,0 +1,9 @@
+#!/bin/sh
+echo "Running pre-push quality and security gate..."
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/quality-gate.ps1
+STATUS=$?
+if [ $STATUS -ne 0 ]; then
+    echo "git push aborted: fix all errors, warnings, or vulnerabilities before pushing."
+    exit 1
+fi
+exit 0

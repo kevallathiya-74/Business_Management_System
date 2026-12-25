@@ -22,7 +22,8 @@ class AuthController extends Controller
             'device_name' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $throttleKey = Str::transliterate(Str::lower($credentials['email'])).'|'.$request->ip();
+        $email = Str::lower(trim($credentials['email']));
+        $throttleKey = Str::transliterate($email).'|'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
@@ -37,7 +38,7 @@ class AuthController extends Controller
         }
 
         $user = User::with('role')
-            ->where('email', $credentials['email'])
+            ->where('email', $email)
             ->first();
 
         if (! $user || ! $user->is_active || ! Hash::check($credentials['password'], $user->password)) {

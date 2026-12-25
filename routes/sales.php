@@ -13,6 +13,9 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::get('sales-invoices/create', [SalesInvoiceController::class, 'create'])
         ->middleware('permission:sales.create')
         ->name('sales-invoices.create');
+    Route::get('sales-invoices/barcode-lookup', [SalesInvoiceController::class, 'lookupByBarcode'])
+        ->middleware(['permission:sales.create|sales.edit', 'throttle:60,1'])
+        ->name('sales-invoices.barcode-lookup');
     Route::post('sales-invoices', [SalesInvoiceController::class, 'store'])
         ->middleware('permission:sales.create')
         ->name('sales-invoices.store');

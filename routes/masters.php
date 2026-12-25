@@ -45,6 +45,14 @@ Route::middleware(['auth', 'active'])->group(function (): void {
             ->name("{$uri}.destroy");
     };
 
+    Route::get('products/barcode-preview', [ProductController::class, 'barcodePreview'])
+        ->middleware('permission:products.create|products.edit')
+        ->name('products.barcode-preview');
+
+    Route::match(['get', 'post'], 'products/labels', [ProductController::class, 'labels'])
+        ->middleware('permission:products.view')
+        ->name('products.labels');
+
     $registerMasterRoutes('products', ProductController::class, 'product', 'products', true);
     $registerMasterRoutes('categories', CategoryController::class, 'category', 'categories', true);
     $registerMasterRoutes('units', UnitController::class, 'unit', 'units', false);

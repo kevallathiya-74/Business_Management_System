@@ -33,7 +33,7 @@ abstract class PartyRequest extends FormRequest
             'company_name' => ['nullable', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:30'],
-            'gstin' => ['nullable', 'string', 'size:15', 'regex:' . self::GSTIN_REGEX],
+            'gstin' => ['nullable', 'string', 'size:15', 'regex:'.self::GSTIN_REGEX],
             'pan' => ['nullable', 'string', 'max:20'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'is_active' => ['boolean'],

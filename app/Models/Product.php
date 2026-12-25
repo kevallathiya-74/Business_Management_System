@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
     'business_id', 'category_id', 'unit_id', 'hsn_code_id', 'gst_rate_id',
-    'sku', 'barcode', 'name', 'description', 'product_type',
+    'sku', 'barcode', 'barcode_format', 'barcode_source', 'name', 'description', 'product_type',
     'purchase_price', 'selling_price', 'mrp', 'reorder_level',
     'track_inventory', 'is_active',
 ])]

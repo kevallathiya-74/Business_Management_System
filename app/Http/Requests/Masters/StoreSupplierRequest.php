@@ -2,6 +2,4 @@
 
 namespace App\Http\Requests\Masters;
 
-class StoreSupplierRequest extends PartyRequest
-{
-}
+class StoreSupplierRequest extends PartyRequest {}

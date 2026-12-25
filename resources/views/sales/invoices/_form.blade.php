@@ -21,6 +21,7 @@
         warehouses: @js($warehousePayload),
         customers: @js($customerPayload),
         products: @js($productPayload),
+        barcodeLookupUrl: @js(route('sales-invoices.barcode-lookup')),
         initialBranchId: @js((string) old('branch_id', $isEdit ? $invoice->branch_id : $defaultBranchId)),
         initialWarehouseId: @js((string) old('warehouse_id', $isEdit ? $invoice->warehouse_id : $defaultWarehouseId)),
         initialCustomerId: @js((string) old('customer_id', $isEdit ? $invoice->customer_id : '')),
@@ -28,6 +29,7 @@
         initialRoundOff: @js((string) old('round_off', $isEdit ? $invoice->round_off : '0')),
         initialItems: @js($initialItems),
     })"
+    @keydown.escape.window="if (scannerModalOpen) closeScannerModal()"
     class="space-y-6"
 >
     <x-card title="Invoice Details">
@@ -144,11 +146,53 @@
 
     <x-card title="Line Items" padding="none">
         <x-slot:actions>
-            <x-button type="button" variant="secondary" size="sm" @click="addItem()">
-                <x-lucide-plus class="w-3.5 h-3.5" stroke-width="1.75" />
-                <span>Add item</span>
-            </x-button>
+            <div class="flex items-center gap-2">
+                <x-button type="button" variant="secondary" size="sm" @click="openScannerModal()">
+                    <x-lucide-camera class="w-3.5 h-3.5" stroke-width="1.75" />
+                    <span>Scan Product</span>
+                </x-button>
+                <x-button type="button" variant="secondary" size="sm" @click="addItem()">
+                    <x-lucide-plus class="w-3.5 h-3.5" stroke-width="1.75" />
+                    <span>Add item</span>
+                </x-button>
+            </div>
         </x-slot:actions>
+
+        <div class="px-4 py-3 border-b border-border bg-slate-50/50 flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <div class="flex items-center gap-2 flex-1 max-w-md">
+                <input
+                    type="text"
+                    x-model="manualBarcode"
+                    x-ref="manualBarcodeInput"
+                    @keydown.enter.prevent="submitManualBarcode()"
+                    maxlength="80"
+                    autocomplete="off"
+                    placeholder="Scan or type barcode and press Enter..."
+                    aria-label="Barcode scanner input"
+                    class="block w-full h-9 rounded-lg border border-border bg-surface px-3 text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-700"
+                />
+                <x-button type="button" variant="secondary" size="sm" @click="submitManualBarcode()" ::disabled="isLookingUp">
+                    <span x-show="!isLookingUp">Add</span>
+                    <span x-show="isLookingUp" x-cloak class="inline-flex items-center gap-1.5">
+                        <span class="bms-spinner" aria-hidden="true"></span>
+                        <span>Finding product...</span>
+                    </span>
+                </x-button>
+            </div>
+            <div
+                x-show="scanFeedback !== ''"
+                x-cloak
+                class="text-xs font-medium px-2.5 py-1 rounded-md"
+                :class="{
+                    'bg-emerald-50 text-emerald-700 border border-emerald-200': scanFeedbackType === 'success',
+                    'bg-red-50 text-red-700 border border-red-200': scanFeedbackType === 'error',
+                    'bg-slate-100 text-ink-secondary border border-border': scanFeedbackType === 'info',
+                }"
+                x-text="scanFeedback"
+                role="status"
+                aria-live="polite"
+            ></div>
+        </div>
 
         @error('items')
             <div class="px-5 py-2.5 bg-red-50 border-b border-red-200 text-xs text-red-700">{{ $message }}</div>
@@ -158,13 +202,13 @@
             <table class="min-w-full divide-y divide-border text-sm">
                 <thead class="bg-slate-50/80 border-b border-border text-xs font-medium text-ink-muted">
                     <tr>
-                        <th class="px-4 py-3 text-left min-w-[240px]">Product</th>
-                        <th class="px-3 py-3 text-left w-24">HSN / Unit</th>
-                        <th class="px-3 py-3 text-right w-28">Qty</th>
-                        <th class="px-3 py-3 text-right w-32">Unit Price (₹)</th>
-                        <th class="px-3 py-3 text-right w-24">Disc %</th>
-                        <th class="px-3 py-3 text-right w-24">GST %</th>
-                        <th class="px-3 py-3 text-right w-32">Line Total (₹)</th>
+                        <th class="px-4 py-3 text-left min-w-[220px]">Product</th>
+                        <th class="px-3 py-3 text-left min-w-[92px]">HSN / Unit</th>
+                        <th class="px-3 py-3 text-right min-w-[92px]">Qty</th>
+                        <th class="px-3 py-3 text-right min-w-[116px]">Unit Price (₹)</th>
+                        <th class="px-3 py-3 text-right min-w-[84px]">Disc %</th>
+                        <th class="px-3 py-3 text-right min-w-[80px]">GST %</th>
+                        <th class="px-3 py-3 text-right min-w-[112px]">Line Total (₹)</th>
                         <th class="px-3 py-3 w-12"></th>
                     </tr>
                 </thead>
@@ -197,7 +241,7 @@
                                     :name="`items[${index}][quantity]`"
                                     x-model="item.quantity"
                                     required
-                                    class="block w-full h-9 rounded-lg border border-border bg-surface px-2.5 text-right font-mono text-sm text-ink tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-700"
+                                    class="block w-full min-w-[72px] h-9 rounded-lg border border-border bg-surface px-2.5 text-right font-mono text-sm text-ink tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-700"
                                 />
                             </td>
                             <td class="px-3 py-3">
@@ -208,7 +252,7 @@
                                     :name="`items[${index}][unit_price]`"
                                     x-model="item.unit_price"
                                     required
-                                    class="block w-full h-9 rounded-lg border border-border bg-surface px-2.5 text-right font-mono text-sm text-ink tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-700"
+                                    class="block w-full min-w-[96px] h-9 rounded-lg border border-border bg-surface px-2.5 text-right font-mono text-sm text-ink tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-700"
                                 />
                             </td>
                             <td class="px-3 py-3">
@@ -219,7 +263,7 @@
                                     max="100"
                                     :name="`items[${index}][discount_percent]`"
                                     x-model="item.discount_percent"
-                                    class="block w-full h-9 rounded-lg border border-border bg-surface px-2.5 text-right font-mono text-sm text-ink tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-700"
+                                    class="block w-full min-w-[68px] h-9 rounded-lg border border-border bg-surface px-2.5 text-right font-mono text-sm text-ink tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-700"
                                 />
                             </td>
                             <td class="px-3 py-3 text-right font-mono text-xs text-ink-secondary tabular-nums">
@@ -306,6 +350,68 @@
             </div>
         </x-card>
     </div>
+
+    <div
+        x-show="scannerModalOpen"
+        x-cloak
+        @click.self="closeScannerModal()"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pos-scanner-modal-title"
+    >
+        <div class="w-full max-w-md rounded-xl border border-border bg-surface shadow-xl overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-border">
+                <h3 id="pos-scanner-modal-title" class="text-sm font-semibold text-ink">
+                    Scan Product
+                </h3>
+                <button
+                    type="button"
+                    @click="closeScannerModal()"
+                    class="p-1.5 rounded-md text-ink-muted hover:text-ink hover:bg-slate-100 transition-colors cursor-pointer"
+                    aria-label="Close scanner"
+                >
+                    <x-lucide-x class="w-4 h-4" stroke-width="1.75" />
+                </button>
+            </div>
+
+            <div class="p-4 space-y-3">
+                <div
+                    id="pos-barcode-reader"
+                    class="w-full min-h-[260px] rounded-lg bg-slate-950 overflow-hidden"
+                ></div>
+
+                <div class="flex items-center justify-between gap-2 text-xs">
+                    <span
+                        class="font-medium"
+                        :class="{
+                            'text-red-700': scannerState === 'error' || scanFeedbackType === 'error',
+                            'text-emerald-700': scannerState === 'scanning' || scanFeedbackType === 'success',
+                            'text-ink-secondary': scannerState !== 'error' && scannerState !== 'scanning' && scanFeedbackType === 'info',
+                        }"
+                        x-text="scannerStatusText"
+                        role="status"
+                        aria-live="polite"
+                    ></span>
+
+                    <button
+                        type="button"
+                        x-show="scannerState === 'error'"
+                        @click="startCameraScanner()"
+                        class="font-medium text-emerald-700 hover:text-emerald-800 cursor-pointer"
+                    >
+                        Try again
+                    </button>
+                </div>
+            </div>
+
+            <div class="px-4 py-3 border-t border-border bg-slate-50/70 flex justify-end">
+                <x-button type="button" variant="secondary" size="sm" @click="closeScannerModal()">
+                    Close
+                </x-button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -315,12 +421,227 @@
             warehouses: config.warehouses,
             customers: config.customers,
             products: config.products,
+            barcodeLookupUrl: config.barcodeLookupUrl,
             branchId: config.initialBranchId,
             warehouseId: config.initialWarehouseId,
             customerId: config.initialCustomerId,
             discountPercent: config.initialDiscountPercent,
             roundOff: config.initialRoundOff,
             items: config.initialItems,
+            manualBarcode: '',
+            isLookingUp: false,
+            scanFeedback: '',
+            scanFeedbackType: 'info',
+            scannerModalOpen: false,
+            scannerState: 'idle',
+            scannerStatusText: 'Ready to scan',
+            scannerInstance: null,
+            feedbackTimer: null,
+            audioCtx: null,
+
+            unlockAudio() {
+                try {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    if (!this.audioCtx) {
+                        this.audioCtx = new Ctx();
+                    }
+                    if (this.audioCtx.state === 'suspended') {
+                        this.audioCtx.resume();
+                    }
+                } catch (_) {}
+            },
+
+            playSuccessFeedback() {
+                try {
+                    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                        navigator.vibrate(70);
+                    }
+                } catch (_) {}
+
+                try {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    if (!this.audioCtx) {
+                        this.audioCtx = new Ctx();
+                    }
+                    if (this.audioCtx.state === 'suspended') {
+                        this.audioCtx.resume();
+                    }
+                    const osc = this.audioCtx.createOscillator();
+                    const gain = this.audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, this.audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.18, this.audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.1);
+                    osc.connect(gain);
+                    gain.connect(this.audioCtx.destination);
+                    osc.start();
+                    osc.stop(this.audioCtx.currentTime + 0.1);
+                } catch (_) {}
+            },
+
+            destroy() {
+                if (this.feedbackTimer) {
+                    clearTimeout(this.feedbackTimer);
+                    this.feedbackTimer = null;
+                }
+                if (this.scannerInstance) {
+                    this.scannerInstance.destroy();
+                    this.scannerInstance = null;
+                }
+            },
+
+            setFeedback(message, type = 'info') {
+                this.scanFeedback = message;
+                this.scanFeedbackType = type;
+                if (this.scannerModalOpen) {
+                    this.scannerStatusText = message;
+                }
+                if (this.feedbackTimer) {
+                    clearTimeout(this.feedbackTimer);
+                }
+                this.feedbackTimer = setTimeout(() => {
+                    this.scanFeedback = '';
+                }, 4000);
+            },
+
+            openScannerModal() {
+                this.unlockAudio();
+                this.scannerModalOpen = true;
+                this.scannerStatusText = 'Opening camera';
+                this.$nextTick(() => {
+                    this.startCameraScanner();
+                });
+            },
+
+            async closeScannerModal() {
+                this.scannerModalOpen = false;
+                if (this.scannerInstance) {
+                    await this.scannerInstance.stop();
+                }
+            },
+
+            async startCameraScanner() {
+                if (typeof window.createBarcodeScanner !== 'function') {
+                    this.scannerState = 'error';
+                    this.scannerStatusText = 'Camera is unavailable';
+                    return;
+                }
+
+                if (!this.scannerInstance) {
+                    this.scannerInstance = window.createBarcodeScanner({
+                        elementId: 'pos-barcode-reader',
+                        onScan: (code) => this.lookupAndApplyBarcode(code, true),
+                        onStateChange: (nextState, message) => {
+                            this.scannerState = nextState;
+                            if (message) {
+                                this.scannerStatusText = message;
+                                this.scanFeedbackType = nextState === 'error' ? 'error' : 'info';
+                            }
+                        },
+                    });
+                }
+
+                await this.scannerInstance.start();
+            },
+
+            async submitManualBarcode() {
+                const code = String(this.manualBarcode || '').trim();
+                if (!code || code.length > 80 || /[\x00-\x1F\x7F]/.test(code)) {
+                    this.setFeedback('Invalid barcode', 'error');
+                    return;
+                }
+
+                this.manualBarcode = '';
+                await this.lookupAndApplyBarcode(code);
+            },
+
+            async lookupAndApplyBarcode(barcode, fromCamera = false) {
+                if (!this.branchId) {
+                    this.setFeedback('Select a branch first', 'error');
+                    return;
+                }
+
+                if (this.isLookingUp) {
+                    return;
+                }
+
+                this.isLookingUp = true;
+                this.setFeedback('Finding product...', 'info');
+
+                try {
+                    const response = await window.axios.get(this.barcodeLookupUrl, {
+                        params: {
+                            barcode,
+                            branch_id: this.branchId,
+                        },
+                    });
+
+                    const product = response?.data?.product;
+                    if (!product || !product.id) {
+                        this.setFeedback('Product not found', 'error');
+                        return;
+                    }
+
+                    const statusMessage = this.applyScannedProduct(product);
+                    this.playSuccessFeedback();
+                    if (fromCamera) {
+                        await this.closeScannerModal();
+                    }
+                    this.setFeedback(statusMessage, 'success');
+                } catch (error) {
+                    const status = error?.response?.status;
+                    if (!error?.response || status >= 500) {
+                        this.setFeedback('Connection lost. Try again', 'error');
+                        return;
+                    }
+                    if (status === 404) {
+                        this.setFeedback('Product not found', 'error');
+                        return;
+                    }
+                    if (status === 422) {
+                        const hasBarcodeError = Boolean(error?.response?.data?.errors?.barcode);
+                        this.setFeedback(hasBarcodeError ? 'Invalid barcode' : 'This product is unavailable', 'error');
+                        return;
+                    }
+                    this.setFeedback('Connection lost. Try again', 'error');
+                } finally {
+                    this.isLookingUp = false;
+                }
+            },
+
+            applyScannedProduct(product) {
+                if (!this.products.some(p => String(p.id) === String(product.id))) {
+                    this.products.push(product);
+                }
+
+                const existingIndex = this.items.findIndex(
+                    item => String(item.product_id) === String(product.id)
+                );
+
+                if (existingIndex !== -1) {
+                    const currentQty = Number(this.items[existingIndex].quantity) || 0;
+                    this.items[existingIndex].quantity = String(currentQty + 1);
+                    return 'Quantity updated';
+                }
+
+                if (this.items.length === 1 && !this.items[0].product_id) {
+                    this.items[0].product_id = String(product.id);
+                    this.items[0].quantity = '1';
+                    this.items[0].unit_price = String(product.selling_price);
+                    this.items[0].discount_percent = '0';
+                } else {
+                    this.items.push({
+                        product_id: String(product.id),
+                        quantity: '1',
+                        unit_price: String(product.selling_price),
+                        discount_percent: '0',
+                    });
+                }
+
+                return 'Product added';
+            },
 
             filteredWarehouses() {
                 if (!this.branchId) return this.warehouses;

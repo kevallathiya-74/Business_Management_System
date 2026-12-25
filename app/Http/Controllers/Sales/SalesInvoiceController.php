@@ -6,10 +6,13 @@ use App\Enums\DocumentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Sales\StoreSalesInvoiceRequest;
 use App\Http\Requests\Sales\UpdateSalesInvoiceRequest;
+use App\Models\Branch;
+use App\Models\Product;
 use App\Models\SalesInvoice;
 use App\Models\Warehouse;
 use App\Services\Sales\SalesInvoiceService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -74,6 +77,59 @@ class SalesInvoiceController extends Controller
     public function create(Request $request): View
     {
         return view('sales.invoices.create', $this->salesFormPayloads($request->user()));
+    }
+
+    public function lookupByBarcode(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'barcode' => ['required', 'string', 'max:80'],
+            'branch_id' => ['required', 'integer', 'exists:branches,id'],
+        ]);
+
+        $branchId = (int) $validated['branch_id'];
+        $this->authorizeBranch($request->user(), $branchId);
+
+        $barcode = trim($validated['barcode']);
+        if ($barcode === '') {
+            return response()->json([
+                'message' => 'Invalid barcode.',
+            ], 422);
+        }
+
+        $branch = Branch::findOrFail($branchId);
+
+        $product = Product::with(['unit', 'hsnCode', 'gstRate'])
+            ->where('business_id', $branch->business_id)
+            ->where('barcode', $barcode)
+            ->first();
+
+        if (! $product) {
+            return response()->json([
+                'message' => 'Product not found.',
+            ], 404);
+        }
+
+        if (! $product->is_active) {
+            return response()->json([
+                'message' => 'This product is unavailable.',
+            ], 422);
+        }
+
+        return response()->json([
+            'product' => [
+                'id' => (string) $product->id,
+                'sku' => $product->sku,
+                'barcode' => $product->barcode,
+                'name' => $product->name,
+                'unit' => $product->unit?->short_name ?? '',
+                'hsn_code' => $product->hsnCode?->code ?? '',
+                'selling_price' => (float) $product->selling_price,
+                'cgst_rate' => (float) ($product->gstRate?->cgst_rate ?? 0),
+                'sgst_rate' => (float) ($product->gstRate?->sgst_rate ?? 0),
+                'igst_rate' => (float) ($product->gstRate?->igst_rate ?? 0),
+                'cess_rate' => (float) ($product->gstRate?->cess_rate ?? 0),
+            ],
+        ]);
     }
 
     public function store(StoreSalesInvoiceRequest $request): RedirectResponse
@@ -221,7 +277,7 @@ class SalesInvoiceController extends Controller
         $pdf = Pdf::loadView('sales.invoices.pdf', ['invoice' => $salesInvoice])
             ->setPaper('a4', 'portrait');
 
-        $filename = preg_replace('/[^A-Za-z0-9\-_]/', '_', $salesInvoice->invoice_number) . '.pdf';
+        $filename = preg_replace('/[^A-Za-z0-9\-_]/', '_', $salesInvoice->invoice_number).'.pdf';
 
         return $pdf->download($filename);
     }

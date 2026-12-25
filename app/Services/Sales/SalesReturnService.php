@@ -221,6 +221,6 @@ class SalesReturnService
             $nextSeq = ((int) $matches[1]) + 1;
         }
 
-        return $prefix . str_pad((string) $nextSeq, 4, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $nextSeq, 4, '0', STR_PAD_LEFT);
     }
 }

@@ -7,6 +7,7 @@ use InvalidArgumentException;
 class GstCalculatorService
 {
     private const MONEY_SCALE = 2;
+
     private const CALC_SCALE = 8;
 
     /**
@@ -246,12 +247,12 @@ class GstCalculatorService
             $abs = '0';
         }
 
-        $factor = '0.' . str_repeat('0', $precision) . '5';
+        $factor = '0.'.str_repeat('0', $precision).'5';
         $adjusted = bcadd($abs, $factor, $precision + 2);
         $rounded = bcadd($adjusted, '0', $precision);
 
         if ($negative && bccomp($rounded, '0', $precision) !== 0) {
-            return '-' . $rounded;
+            return '-'.$rounded;
         }
 
         return $rounded;

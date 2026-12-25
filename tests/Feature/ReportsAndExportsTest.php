@@ -26,13 +26,21 @@ class ReportsAndExportsTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $staff;
+
     private Business $business;
+
     private Branch $gjBranch;
+
     private Warehouse $gjWarehouse;
+
     private Customer $gjCustomer;
+
     private Supplier $mhSupplier;
+
     private Product $product;
+
     private StockService $stockService;
 
     protected function setUp(): void

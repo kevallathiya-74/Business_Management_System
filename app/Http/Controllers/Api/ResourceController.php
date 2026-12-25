@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
+use App\Models\Business;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\SalesInvoice;
@@ -12,6 +13,13 @@ use Illuminate\Http\Request;
 
 class ResourceController extends Controller
 {
+    private function resolveBusinessId(Request $request): int
+    {
+        return (int) ($request->user()?->branches()->value('branches.business_id')
+            ?? Business::where('is_active', true)->value('id')
+            ?? 1);
+    }
+
     public function branches(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -26,10 +34,12 @@ class ResourceController extends Controller
 
     public function products(Request $request): JsonResponse
     {
+        $businessId = $this->resolveBusinessId($request);
         $perPage = min(max($request->integer('per_page', 20), 1), 100);
         $search = trim($request->string('search', '')->toString());
 
         $query = Product::with(['unit:id,name,short_name', 'category:id,name', 'hsnCode:id,code', 'gstRate:id,name,cgst_rate,sgst_rate,igst_rate,cess_rate'])
+            ->where('business_id', $businessId)
             ->where('is_active', true)
             ->orderBy('name');
 
@@ -45,10 +55,13 @@ class ResourceController extends Controller
 
     public function customers(Request $request): JsonResponse
     {
+        $businessId = $this->resolveBusinessId($request);
         $perPage = min(max($request->integer('per_page', 20), 1), 100);
         $search = trim($request->string('search', '')->toString());
 
-        $query = Customer::where('is_active', true)->orderBy('name');
+        $query = Customer::where('business_id', $businessId)
+            ->where('is_active', true)
+            ->orderBy('name');
 
         if ($search !== '') {
             $query->where(function ($q) use ($search): void {

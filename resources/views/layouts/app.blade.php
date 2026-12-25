@@ -21,7 +21,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-canvas text-ink antialiased" x-data="{ sidebarOpen: false }">
+<body class="bg-canvas text-ink antialiased" x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false">
     @php
         $navGroups = [
             [
@@ -122,7 +122,7 @@
         {{-- Sidebar --}}
         <aside
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-            class="fixed inset-y-0 left-0 z-50 w-64 bg-surface border-r border-border flex flex-col transition-transform duration-200 ease-out lg:translate-x-0 lg:static lg:inset-auto"
+            class="fixed inset-y-0 left-0 z-50 w-64 bg-surface border-r border-border flex flex-col -translate-x-full transition-transform duration-200 ease-out lg:translate-x-0 lg:static lg:inset-auto"
             aria-label="Primary navigation"
         >
             {{-- Brand header --}}
@@ -165,6 +165,7 @@
                                 <li>
                                     <a
                                         href="{{ $href }}"
+                                        @click="sidebarOpen = false"
                                         @class([
                                             'group flex items-center gap-2.5 h-8 px-2.5 rounded-md text-[13px] transition-colors',
                                             'bg-slate-100 text-ink font-medium border border-slate-200/80' => $isActive,

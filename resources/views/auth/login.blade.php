@@ -25,6 +25,8 @@
             label="Email address"
             placeholder="name@company.com"
             autocomplete="email"
+            autocapitalize="none"
+            spellcheck="false"
             required
             autofocus
         >
@@ -82,7 +84,7 @@
         </div>
 
         <div class="pt-1">
-            <x-button type="submit" class="w-full">
+            <x-button type="submit" class="w-full" data-loading-text="Signing in...">
                 Sign in
             </x-button>
         </div>

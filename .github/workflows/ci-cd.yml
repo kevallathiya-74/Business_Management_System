@@ -50,7 +50,10 @@ jobs:
         run: find app bootstrap config database routes tests -name "*.php" -print0 | xargs -0 -n1 php -l
 
       - name: Composer security audit
-        run: composer audit --locked --no-interaction || true
+        run: composer audit --locked --no-interaction
+
+      - name: PHP code style check (Pint)
+        run: vendor/bin/pint --test
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -61,7 +64,12 @@ jobs:
       - name: Install Node dependencies & security audit
         run: |
           npm ci
-          npm audit --audit-level=high
+          npm audit --audit-level=low
+
+      - name: ESLint & Prettier check
+        run: |
+          npm run lint
+          npx prettier --check resources/js resources/css eslint.config.js .prettierrc package.json vite.config.js
 
       - name: Build production Vite assets
         run: npm run build
