@@ -1,4 +1,4 @@
-# Business Management System (BMS)
+# Aarambh Billing
 
 An enterprise-grade wholesale inventory, Indian GST billing, purchasing, expense tracking, and accrual reporting platform built with **Laravel 13.48.0**, **PHP 8.5.13**, **MariaDB 10.11.19**, **Tailwind CSS v4**, and **Alpine.js** on Windows XAMPP.
 
@@ -27,8 +27,7 @@ npm run build
 
 Start Apache and MariaDB in XAMPP Control Panel and open `http://localhost:8088`.
 
-Default seeded accounts (password: `Password@123` - 
-`Login Credentials (http://32.237.86.248/)` `5EJKOGavVkmryotA`):
+Default local seeded accounts (password: `Password@123`):
 
 - `admin@bms.local` (Admin)
 - `manager@bms.local` (Manager)

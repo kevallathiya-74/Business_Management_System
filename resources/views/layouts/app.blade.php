@@ -315,6 +315,15 @@
                                 <x-lucide-building-2 class="w-3.5 h-3.5 text-accent-strong" stroke-width="1.5" />
                                 <span class="truncate">{{ $activeBranchName }}</span>
                             </div>
+                            @if (\Illuminate\Support\Facades\Route::has('password.edit'))
+                                <a
+                                    href="{{ route('password.edit') }}"
+                                    class="w-full flex items-center gap-2 px-3 py-1.5 mt-1 text-xs text-ink-secondary hover:bg-slate-50 hover:text-ink transition-colors"
+                                >
+                                    <x-lucide-key-round class="w-3.5 h-3.5" stroke-width="1.5" />
+                                    <span>Change password</span>
+                                </a>
+                            @endif
                             @if (\Illuminate\Support\Facades\Route::has('logout'))
                                 <form method="POST" action="{{ route('logout') }}" class="mt-1">
                                     @csrf
