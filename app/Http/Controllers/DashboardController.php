@@ -137,9 +137,13 @@ class DashboardController extends Controller
 
         // Sales / Purchase / Expense trends
         $dateFormat = in_array($period, ['fy', 'all', '90d'], true) ? '%Y-%m' : '%Y-%m-%d';
+        $isSqlite = DB::connection()->getDriverName() === 'sqlite';
+        $bucketExpr = fn (string $col): string => $isSqlite
+            ? "strftime('{$dateFormat}', {$col})"
+            : "DATE_FORMAT({$col}, '{$dateFormat}')";
 
         $salesTrend = DB::table('sales_invoices')
-            ->selectRaw("DATE_FORMAT(invoice_date, '{$dateFormat}') as bucket, SUM(total_amount) as total")
+            ->selectRaw("{$bucketExpr('invoice_date')} as bucket, SUM(total_amount) as total")
             ->whereNull('deleted_at')
             ->whereIn('branch_id', $activeBranchIds ?: [0])
             ->when($selectedWarehouseId, fn ($q) => $q->where('warehouse_id', $selectedWarehouseId))
@@ -149,7 +153,7 @@ class DashboardController extends Controller
             ->pluck('total', 'bucket');
 
         $purchaseTrend = DB::table('purchase_invoices')
-            ->selectRaw("DATE_FORMAT(invoice_date, '{$dateFormat}') as bucket, SUM(total_amount) as total")
+            ->selectRaw("{$bucketExpr('invoice_date')} as bucket, SUM(total_amount) as total")
             ->whereNull('deleted_at')
             ->whereIn('branch_id', $activeBranchIds ?: [0])
             ->when($selectedWarehouseId, fn ($q) => $q->where('warehouse_id', $selectedWarehouseId))
@@ -159,7 +163,7 @@ class DashboardController extends Controller
             ->pluck('total', 'bucket');
 
         $expenseTrend = DB::table('expenses')
-            ->selectRaw("DATE_FORMAT(expense_date, '{$dateFormat}') as bucket, SUM(total_amount) as total")
+            ->selectRaw("{$bucketExpr('expense_date')} as bucket, SUM(total_amount) as total")
             ->whereNull('deleted_at')
             ->whereIn('branch_id', $activeBranchIds ?: [0])
             ->where('status', ExpenseStatus::RECORDED->value)

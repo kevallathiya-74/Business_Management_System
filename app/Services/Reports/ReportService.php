@@ -54,10 +54,12 @@ class ReportService
      */
     public function monthlySales(int $businessId, array $branchIds, array $filters, bool $paginate = true): array
     {
+        $monthExpr = $this->monthBucketExpr('sales_invoices.invoice_date');
+
         $query = $this->salesBaseQuery($businessId, $branchIds, $filters)
-            ->groupByRaw("DATE_FORMAT(sales_invoices.invoice_date, '%Y-%m')")
+            ->groupByRaw($monthExpr)
             ->selectRaw("
-                DATE_FORMAT(sales_invoices.invoice_date, '%Y-%m') as period_month,
+                {$monthExpr} as period_month,
                 COUNT(DISTINCT sales_invoices.id) as invoice_count,
                 COALESCE(SUM(sales_invoices.subtotal), 0) as subtotal,
                 COALESCE(SUM(sales_invoices.discount_amount), 0) as discount_amount,
@@ -86,17 +88,19 @@ class ReportService
      */
     public function yearlySales(int $businessId, array $branchIds, array $filters, bool $paginate = true): array
     {
+        $yearExpr = $this->yearBucketExpr('sales_invoices.invoice_date');
+
         $query = $this->salesBaseQuery($businessId, $branchIds, $filters)
-            ->groupByRaw('YEAR(sales_invoices.invoice_date)')
-            ->selectRaw('
-                YEAR(sales_invoices.invoice_date) as period_year,
+            ->groupByRaw($yearExpr)
+            ->selectRaw("
+                {$yearExpr} as period_year,
                 COUNT(DISTINCT sales_invoices.id) as invoice_count,
                 COALESCE(SUM(sales_invoices.subtotal), 0) as subtotal,
                 COALESCE(SUM(sales_invoices.discount_amount), 0) as discount_amount,
                 COALESCE(SUM(sales_invoices.taxable_amount), 0) as taxable_amount,
                 COALESCE(SUM(sales_invoices.total_tax), 0) as total_tax,
                 COALESCE(SUM(sales_invoices.total_amount), 0) as total_amount
-            ');
+            ");
 
         $totals = $this->salesAggregateTotals($businessId, $branchIds, $filters);
         $sortMap = [
@@ -809,6 +813,9 @@ class ReportService
         $dateTo = $filters['date_to'] ?: Carbon::today()->toDateString();
         $warehouseId = ! empty($filters['warehouse_id']) ? (int) $filters['warehouse_id'] : null;
 
+        $salesMonthExpr = $this->monthBucketExpr('invoice_date');
+        $expenseMonthExpr = $this->monthBucketExpr('expense_date');
+
         $salesByMonth = DB::table('sales_invoices')
             ->where('business_id', $businessId)
             ->whereIn('branch_id', $safeBranches)
@@ -817,8 +824,8 @@ class ReportService
             ->when($warehouseId, fn ($q) => $q->where('warehouse_id', $warehouseId))
             ->whereDate('invoice_date', '>=', $dateFrom)
             ->whereDate('invoice_date', '<=', $dateTo)
-            ->groupByRaw("DATE_FORMAT(invoice_date, '%Y-%m')")
-            ->selectRaw("DATE_FORMAT(invoice_date, '%Y-%m') as ym, COALESCE(SUM(taxable_amount), 0) as sales_excl_gst, COALESCE(SUM(total_amount), 0) as sales_total")
+            ->groupByRaw($salesMonthExpr)
+            ->selectRaw("{$salesMonthExpr} as ym, COALESCE(SUM(taxable_amount), 0) as sales_excl_gst, COALESCE(SUM(total_amount), 0) as sales_total")
             ->get()
             ->keyBy('ym');
 
@@ -830,8 +837,8 @@ class ReportService
             ->when($warehouseId, fn ($q) => $q->where('warehouse_id', $warehouseId))
             ->whereDate('invoice_date', '>=', $dateFrom)
             ->whereDate('invoice_date', '<=', $dateTo)
-            ->groupByRaw("DATE_FORMAT(invoice_date, '%Y-%m')")
-            ->selectRaw("DATE_FORMAT(invoice_date, '%Y-%m') as ym, COALESCE(SUM(total_amount), 0) as purchase_total")
+            ->groupByRaw($salesMonthExpr)
+            ->selectRaw("{$salesMonthExpr} as ym, COALESCE(SUM(total_amount), 0) as purchase_total")
             ->get()
             ->keyBy('ym');
 
@@ -842,8 +849,8 @@ class ReportService
             ->whereNull('deleted_at')
             ->whereDate('expense_date', '>=', $dateFrom)
             ->whereDate('expense_date', '<=', $dateTo)
-            ->groupByRaw("DATE_FORMAT(expense_date, '%Y-%m')")
-            ->selectRaw("DATE_FORMAT(expense_date, '%Y-%m') as ym, COALESCE(SUM(amount), 0) as expense_total")
+            ->groupByRaw($expenseMonthExpr)
+            ->selectRaw("{$expenseMonthExpr} as ym, COALESCE(SUM(amount), 0) as expense_total")
             ->get()
             ->keyBy('ym');
 
@@ -1207,5 +1214,19 @@ class ReportService
         $perPage = min(100, max(10, (int) ($filters['per_page'] ?? 25)));
 
         return $query->paginate($perPage)->withQueryString();
+    }
+
+    private function monthBucketExpr(string $column): string
+    {
+        return DB::connection()->getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', {$column})"
+            : "DATE_FORMAT({$column}, '%Y-%m')";
+    }
+
+    private function yearBucketExpr(string $column): string
+    {
+        return DB::connection()->getDriverName() === 'sqlite'
+            ? "CAST(strftime('%Y', {$column}) AS INTEGER)"
+            : "YEAR({$column})";
     }
 }
