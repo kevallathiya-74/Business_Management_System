@@ -67,5 +67,7 @@ class PwaAssetsAndHeadersTest extends TestCase
         $auth->assertSee('manifest.webmanifest');
         $auth->assertSee('apple-touch-icon.png');
         $auth->assertSee('name="theme-color"', false);
+        $auth->assertSee('data-app-version', false);
+        $auth->assertSee('Update now');
     }
 }

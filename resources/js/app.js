@@ -16,6 +16,9 @@ document.addEventListener('alpine:init', () => {
         isIos: false,
         showIosHelp: false,
         updateAvailable: false,
+        updating: false,
+        updateError: '',
+        updateTimer: null,
         deferredPrompt: null,
         waitingWorker: null,
 
@@ -138,8 +141,31 @@ document.addEventListener('alpine:init', () => {
         },
 
         applyUpdate() {
-            if (this.waitingWorker) {
+            if (this.updating) {
+                return;
+            }
+            if (!this.waitingWorker) {
+                this.updateError = 'Update is not ready. Reload the page.';
+                return;
+            }
+
+            this.updating = true;
+            this.updateError = '';
+
+            if (this.updateTimer) {
+                clearTimeout(this.updateTimer);
+            }
+            this.updateTimer = setTimeout(() => {
+                this.updating = false;
+                this.updateError = 'Update timed out. Please reload the page.';
+            }, 8000);
+
+            try {
                 this.waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+            } catch (_) {
+                clearTimeout(this.updateTimer);
+                this.updating = false;
+                this.updateError = 'Update could not complete. Please reload the page.';
             }
         },
     });

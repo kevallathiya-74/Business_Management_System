@@ -198,9 +198,19 @@
             </nav>
 
             {{-- Sidebar footer --}}
+            @php
+                $buildVersionPath = public_path('build/version.json');
+                $appBuildVersion = 'v1.0';
+                if (is_file($buildVersionPath)) {
+                    $decodedVersion = json_decode((string) file_get_contents($buildVersionPath), true);
+                    if (is_array($decodedVersion) && ! empty($decodedVersion['version'])) {
+                        $appBuildVersion = (string) $decodedVersion['version'];
+                    }
+                }
+            @endphp
             <div class="px-4 py-3 border-t border-border text-xs text-ink-muted flex items-center justify-between shrink-0">
                 <span>FY {{ now()->format('Y') }}–{{ now()->addYear()->format('y') }}</span>
-                <span class="font-mono text-[11px]">v1.0</span>
+                <span class="font-mono text-[11px]" data-app-version>{{ $appBuildVersion }}</span>
             </div>
         </aside>
 
@@ -368,13 +378,22 @@
                 class="bg-slate-900 text-white px-4 sm:px-6 py-2 text-xs flex items-center justify-between gap-3"
                 role="status"
             >
-                <span>A new version of Aarambh Billing is ready.</span>
+                <div class="min-w-0">
+                    <span>A new version of Aarambh Billing is ready.</span>
+                    <span x-show="$store.pwa.updateError" x-cloak class="ml-2 text-amber-300" x-text="$store.pwa.updateError"></span>
+                </div>
                 <button
                     type="button"
                     @click="$store.pwa.applyUpdate()"
-                    class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 font-medium cursor-pointer shrink-0"
+                    :disabled="$store.pwa.updating"
+                    :aria-busy="$store.pwa.updating ? 'true' : 'false'"
+                    class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 disabled:cursor-not-allowed font-medium cursor-pointer shrink-0 inline-flex items-center gap-1.5"
                 >
-                    Update now
+                    <span x-show="!$store.pwa.updating">Update now</span>
+                    <span x-show="$store.pwa.updating" x-cloak class="inline-flex items-center gap-1.5">
+                        <span class="bms-spinner" aria-hidden="true"></span>
+                        <span>Updating...</span>
+                    </span>
                 </button>
             </div>
             <div

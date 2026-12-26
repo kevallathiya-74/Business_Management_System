@@ -27,6 +27,21 @@ function pwaServiceWorkerVersionPlugin() {
             if (updated !== sw) {
                 fs.writeFileSync(swPath, updated, 'utf8');
             }
+
+            const versionPath = path.resolve('public/build/version.json');
+            fs.writeFileSync(
+                versionPath,
+                JSON.stringify(
+                    {
+                        version: `v1.0+${hash}`,
+                        cache_version: `v1-${hash}`,
+                        built_at: new Date().toISOString(),
+                    },
+                    null,
+                    2
+                ) + '\n',
+                'utf8'
+            );
         },
     };
 }
