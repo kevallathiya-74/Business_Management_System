@@ -73,11 +73,17 @@ document.addEventListener('alpine:init', () => {
 
             window.addEventListener('load', () => {
                 navigator.serviceWorker
-                    .register('/sw.js', { scope: '/' })
+                    .register('/sw.js', { scope: '/', updateViaCache: 'none' })
                     .then((registration) => {
+                        const notifyWaiting = (worker) => {
+                            if (worker) {
+                                this.waitingWorker = worker;
+                                this.updateAvailable = true;
+                            }
+                        };
+
                         if (registration.waiting) {
-                            this.waitingWorker = registration.waiting;
-                            this.updateAvailable = true;
+                            notifyWaiting(registration.waiting);
                         }
 
                         registration.addEventListener('updatefound', () => {
@@ -91,11 +97,28 @@ document.addEventListener('alpine:init', () => {
                                     newWorker.state === 'installed' &&
                                     navigator.serviceWorker.controller
                                 ) {
-                                    this.waitingWorker = newWorker;
-                                    this.updateAvailable = true;
+                                    notifyWaiting(newWorker);
                                 }
                             });
                         });
+
+                        let lastCheck = Date.now();
+                        const checkForUpdate = () => {
+                            const now = Date.now();
+                            if (now - lastCheck < 30000) {
+                                return;
+                            }
+                            lastCheck = now;
+                            registration.update().catch(() => {});
+                        };
+
+                        document.addEventListener('visibilitychange', () => {
+                            if (document.visibilityState === 'visible') {
+                                checkForUpdate();
+                            }
+                        });
+
+                        window.addEventListener('online', checkForUpdate);
                     })
                     .catch((error) => {
                         console.warn('Service worker registration failed:', error);

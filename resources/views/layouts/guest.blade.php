@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@hasSection('title')@yield('title') — {{ config('app.name', 'Aarambh Billing') }}@else{{ $title ?? config('app.name', 'Aarambh Billing') }}@endif</title>
+    <meta name="description" content="Aarambh Billing — Multi-branch wholesale inventory, GST invoicing, stock ledgers, and barcode billing.">
     <meta name="theme-color" content="#047857">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,7 +18,8 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -31,13 +33,15 @@
         You are offline. Sign in and live business operations require connectivity.
     </div>
 
-    <div class="min-h-screen flex flex-col justify-center items-center px-4 py-10">
+    <main class="min-h-screen flex flex-col justify-center items-center px-4 py-10">
         {{-- Brand mark --}}
         <div class="mb-6 flex flex-col items-center text-center gap-2">
             <a href="{{ route('home') }}" class="inline-flex items-center justify-center rounded-xl bg-surface border border-border px-4 py-2.5 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
                 <img
                     src="{{ asset('aarambh-logo.jpeg') }}"
                     alt="Aarambh Billing"
+                    fetchpriority="high"
+                    decoding="async"
                     class="h-10 w-auto object-contain"
                 />
             </a>
@@ -59,6 +63,6 @@
         <p class="mt-6 text-xs text-ink-muted">
             Aarambh Billing &middot; Multi-branch inventory &amp; GST invoicing
         </p>
-    </div>
+    </main>
 </body>
 </html>

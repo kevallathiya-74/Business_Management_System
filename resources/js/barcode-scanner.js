@@ -19,6 +19,7 @@ export const SCANNER_MESSAGES = Object.freeze({
     NOT_FOUND: 'Product not found',
     INVALID: 'Invalid barcode',
     PERMISSION_DENIED: 'Allow camera access to scan',
+    POLICY_BLOCKED: 'Camera blocked by site security policy',
     UNAVAILABLE: 'Camera is unavailable',
     CONNECTION_LOST: 'Connection lost. Try again',
     PRODUCT_UNAVAILABLE: 'This product is unavailable',
@@ -181,6 +182,14 @@ export function createBarcodeScanner({ elementId, onScan, onStateChange, dedupeM
         lastCodeAt = 0;
 
         setState(SCANNER_STATES.REQUESTING_PERMISSION, SCANNER_MESSAGES.OPENING);
+
+        if (
+            document.permissionsPolicy?.allowsFeature?.('camera') === false ||
+            document.featurePolicy?.allowsFeature?.('camera') === false
+        ) {
+            setState(SCANNER_STATES.ERROR, SCANNER_MESSAGES.POLICY_BLOCKED);
+            return false;
+        }
 
         if (
             window.isSecureContext === false ||
