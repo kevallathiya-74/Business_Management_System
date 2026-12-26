@@ -28,7 +28,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <x-button :href="route('sales-invoices.print', $invoice)" target="_blank" variant="secondary" size="sm">
+            <x-button :href="route('sales-invoices.print', $invoice)" target="_blank" rel="noopener noreferrer" variant="secondary" size="sm">
                 <x-lucide-printer class="w-4 h-4" stroke-width="1.5" />
                 <span>Print</span>
             </x-button>

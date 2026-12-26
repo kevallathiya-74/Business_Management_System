@@ -2,7 +2,7 @@
 
 **Project:** Business Management System (BMS)  
 **Target URL:** `http://localhost:8088`  
-**Workspace:** `C:\xampp\htdocs\Business_Management_System`  
+**Workspace:** `C:\xampp\htdocs\Business_Management_System`
 
 ---
 
@@ -50,7 +50,7 @@ Start Apache from the **XAMPP Control Panel** (or `C:\xampp\apache\bin\httpd.exe
 Test-NetConnection -ComputerName 127.0.0.1 -Port 8088
 ```
 
-*(Note: During the initial tooling audit, MariaDB was running on `127.0.0.1:3306`, while port `8088` was not yet listening until Apache is started.)*
+_(Note: During the initial tooling audit, MariaDB was running on `127.0.0.1:3306`, while port `8088` was not yet listening until Apache is started.)_
 
 ---
 

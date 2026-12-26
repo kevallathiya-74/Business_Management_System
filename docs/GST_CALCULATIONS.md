@@ -19,26 +19,26 @@ Implemented in `App\Services\GST\GstCalculatorService` using PHP `bcmath` (`CALC
 
 1. **Gross:** `gross = quantity * unitPrice`
 2. **Discount (always applied before tax):**
-   - If `discountPercent > 0`: `rawDiscount = (gross * discountPercent) / 100`
-   - Else: `rawDiscount = discountAmount`
-   - Clamped to `[0, gross]`
-   - `netLine = gross - rawDiscount`
+    - If `discountPercent > 0`: `rawDiscount = (gross * discountPercent) / 100`
+    - Else: `rawDiscount = discountAmount`
+    - Clamped to `[0, gross]`
+    - `netLine = gross - rawDiscount`
 3. **Tax-Exclusive vs Tax-Inclusive:**
-   - **Tax-Exclusive (`isTaxInclusive = false`):**
-     - `subtotal = round(gross, 2)`
-     - `discount_amount = round(rawDiscount, 2)`
-     - `taxable_amount = round(subtotal - discount_amount, 2)`
-   - **Tax-Inclusive (`isTaxInclusive = true` and `gstRate + cessRate > 0`):**
-     - `divisor = 1 + (gstRate + cessRate) / 100`
-     - `taxable_amount = round(netLine / divisor, 2)`
-     - `discount_amount = round(rawDiscount / divisor, 2)`
-     - `subtotal = taxable_amount + discount_amount`
+    - **Tax-Exclusive (`isTaxInclusive = false`):**
+        - `subtotal = round(gross, 2)`
+        - `discount_amount = round(rawDiscount, 2)`
+        - `taxable_amount = round(subtotal - discount_amount, 2)`
+    - **Tax-Inclusive (`isTaxInclusive = true` and `gstRate + cessRate > 0`):**
+        - `divisor = 1 + (gstRate + cessRate) / 100`
+        - `taxable_amount = round(netLine / divisor, 2)`
+        - `discount_amount = round(rawDiscount / divisor, 2)`
+        - `subtotal = taxable_amount + discount_amount`
 4. **Tax Amounts:**
-   - **Inter-state:** `igst_amount = round(taxable_amount * igst_rate / 100, 2)`
-   - **Intra-state:** `cgst_amount = round(taxable_amount * (gstRate / 2) / 100, 2)`, `sgst_amount = round(taxable_amount * (gstRate / 2) / 100, 2)`
-   - **Cess:** `cess_amount = round(taxable_amount * cessRate / 100, 2)`
-   - `total_tax = cgst_amount + sgst_amount + igst_amount + cess_amount`
-   - `total_amount = taxable_amount + total_tax`
+    - **Inter-state:** `igst_amount = round(taxable_amount * igst_rate / 100, 2)`
+    - **Intra-state:** `cgst_amount = round(taxable_amount * (gstRate / 2) / 100, 2)`, `sgst_amount = round(taxable_amount * (gstRate / 2) / 100, 2)`
+    - **Cess:** `cess_amount = round(taxable_amount * cessRate / 100, 2)`
+    - `total_tax = cgst_amount + sgst_amount + igst_amount + cess_amount`
+    - `total_amount = taxable_amount + total_tax`
 
 ---
 

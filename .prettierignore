@@ -5,3 +5,6 @@ storage/
 bootstrap/cache/
 composer.lock
 package-lock.json
+.agents/
+.claude/
+.gemini/

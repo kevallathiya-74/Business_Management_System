@@ -17,20 +17,21 @@ Two runtime bugs (`Undefined array key "billing_country"` / `"shipping_country"`
 
 ## 2. Project Technology Stack
 
-| Layer | Technology / Version |
-|---|---|
-| Backend | Laravel Framework `13.48.0` on PHP `8.5.13` (CLI, ZTS Win64) |
-| Database | MariaDB `10.11.19` (`business_management_system`, `business_management_system_test`) |
-| Frontend | Blade Templates, Tailwind CSS `4.3.5` (`@tailwindcss/vite`), Alpine.js `3.17.6`, `html5-qrcode` `2.3.9` |
-| Bundler | Vite `7.3.8` (`@rollup/wasm-node` `4.71.1` override) |
-| Exports & Barcodes | `barryvdh/laravel-dompdf` `^3.1`, `openspout/openspout` `v5.18.1`, `picqer/php-barcode-generator` `^3.4` |
-| Code Quality & Tests | `laravel/pint` `^1.27`, `phpunit/phpunit` `^12.5.12`, `eslint`, `prettier` |
+| Layer                | Technology / Version                                                                                     |
+| -------------------- | -------------------------------------------------------------------------------------------------------- |
+| Backend              | Laravel Framework `13.48.0` on PHP `8.5.13` (CLI, ZTS Win64)                                             |
+| Database             | MariaDB `10.11.19` (`business_management_system`, `business_management_system_test`)                     |
+| Frontend             | Blade Templates, Tailwind CSS `4.3.5` (`@tailwindcss/vite`), Alpine.js `3.17.6`, `html5-qrcode` `2.3.9`  |
+| Bundler              | Vite `7.3.8` (`@rollup/wasm-node` `4.71.1` override)                                                     |
+| Exports & Barcodes   | `barryvdh/laravel-dompdf` `^3.1`, `openspout/openspout` `v5.18.1`, `picqer/php-barcode-generator` `^3.4` |
+| Code Quality & Tests | `laravel/pint` `^1.27`, `phpunit/phpunit` `^12.5.12`, `eslint`, `prettier`                               |
 
 ---
 
 ## 3. Existing IDE Extensions
 
 Checked via `code --list-extensions --show-versions`:
+
 - `hostinger-official.hostinger-connector@1.4.26`
 
 `antigravity` CLI binary was not present on `PATH`.
@@ -39,20 +40,21 @@ Checked via `code --list-extensions --show-versions`:
 
 ## 4. Extensions / Tools Successfully Utilized
 
-| Tool / Extension | Usage & Verification |
-|---|---|
-| **Laravel Pint** (`vendor/bin/pint.bat`) | Audited and formatted all PHP source/test files (`passed` after fixes) |
-| **PHPUnit** (`php artisan test`) | Executed full 60-test suite (421 assertions) after final edits |
-| **PHP CLI** (`php -l`) | Verified zero syntax errors across `app/`, `config/`, `database/`, `routes/`, `tests/` |
-| **Composer Audit** (`composer audit`) | Scanned `composer.lock` for known security advisories |
-| **NPM Audit** (`npm audit --omit=dev`) | Scanned production JS dependencies (`0 vulnerabilities`) |
-| **Vite** (`npm run build`) | Verified production CSS/JS bundle compilation (`1.50s`) |
+| Tool / Extension                         | Usage & Verification                                                                   |
+| ---------------------------------------- | -------------------------------------------------------------------------------------- |
+| **Laravel Pint** (`vendor/bin/pint.bat`) | Audited and formatted all PHP source/test files (`passed` after fixes)                 |
+| **PHPUnit** (`php artisan test`)         | Executed full 60-test suite (421 assertions) after final edits                         |
+| **PHP CLI** (`php -l`)                   | Verified zero syntax errors across `app/`, `config/`, `database/`, `routes/`, `tests/` |
+| **Composer Audit** (`composer audit`)    | Scanned `composer.lock` for known security advisories                                  |
+| **NPM Audit** (`npm audit --omit=dev`)   | Scanned production JS dependencies (`0 vulnerabilities`)                               |
+| **Vite** (`npm run build`)               | Verified production CSS/JS bundle compilation (`1.50s`)                                |
 
 ---
 
 ## 5. Extensions Unavailable or Not Applicable
 
 The following VS Code extensions were not installed in the CLI-visible extension list; strict workspace configuration was created in `.vscode/extensions.json`, `.vscode/settings.json`, `.vscode/launch.json`, `eslint.config.js`, `.prettierrc`, `.prettierignore`, and `pint.json` so they activate automatically when opened in VS Code / Antigravity:
+
 - **ESLint** (`dbaeumer.vscode-eslint`), **Prettier** (`esbenp.prettier-vscode`), **Error Lens** (`usernamehw.errorlens`)
 - **PHP Intelephense** (`bmewburn.vscode-intelephense-client`), **PHP Debug** (`xdebug.php-debug` — note: `xdebug` PHP extension is not currently loaded in `php -m`)
 - **GitLens** (`eamodio.gitlens`), **Tailwind CSS IntelliSense** (`bradlc.vscode-tailwindcss`)
@@ -103,6 +105,7 @@ None identified.
 ## 11. Issues Fixed
 
 ### Fix 1: `Undefined array key "billing_country"` / `"shipping_country"`
+
 - **Root Cause:** `PartyRequest` marks `billing_country` and `shipping_country` as `nullable`; omitted keys are absent from `$validated`.
 - **File Locations:** `app/Http/Controllers/CustomerController.php`, `app/Http/Controllers/SupplierController.php`
 - **Original Behavior:** `$validated['billing_country'] ?: 'India'` threw `ErrorException` when key was missing.
@@ -111,6 +114,7 @@ None identified.
 - **Final Result:** Fixed and verified.
 
 ### Fix 2: Missing `business_id` Scoping in API `products()` and `customers()`
+
 - **Root Cause:** `Api\ResourceController` queried `Product` and `Customer` globally without `business_id`.
 - **File Location:** `app/Http/Controllers/Api/ResourceController.php`
 - **Original Behavior:** Returned active products/customers across all businesses.
@@ -119,6 +123,7 @@ None identified.
 - **Final Result:** Fixed and verified.
 
 ### Fix 3: API Login Email Normalization
+
 - **Root Cause:** `Api\AuthController::login()` queried `email` directly without `Str::lower(trim(...))`.
 - **File Location:** `app/Http/Controllers/Api/AuthController.php`
 - **Original Behavior:** Case-sensitive or whitespace-padded email lookups could fail or bypass throttle key consistency.
@@ -127,6 +132,7 @@ None identified.
 - **Final Result:** Fixed and verified.
 
 ### Fix 4: PHP Code Style & Stale Logs/Caches
+
 - **Root Cause:** 27 PHP files deviated from Laravel Pint rules; `storage/logs/laravel.log` accumulated 279,787 bytes of historical errors.
 - **Fix Applied:** Created strict `pint.json`, ran `vendor\bin\pint.bat` (28 files formatted), cleared `storage/logs/laravel.log`, and ran `php artisan optimize:clear`.
 - **Verification:** `vendor\bin\pint.bat --test` returned `{"tool":"pint","result":"passed"}`.
@@ -137,20 +143,20 @@ None identified.
 ## 12. Files Modified / Created
 
 - **Modified:**
-  - `app/Http/Controllers/CustomerController.php`
-  - `app/Http/Controllers/SupplierController.php`
-  - `app/Http/Controllers/Api/ResourceController.php`
-  - `app/Http/Controllers/Api/AuthController.php`
-  - `.vscode/settings.json`
-  - 28 PHP files formatted via `vendor\bin\pint.bat`
+    - `app/Http/Controllers/CustomerController.php`
+    - `app/Http/Controllers/SupplierController.php`
+    - `app/Http/Controllers/Api/ResourceController.php`
+    - `app/Http/Controllers/Api/AuthController.php`
+    - `.vscode/settings.json`
+    - 28 PHP files formatted via `vendor\bin\pint.bat`
 - **Created:**
-  - `.vscode/extensions.json`
-  - `.vscode/launch.json`
-  - `eslint.config.js`
-  - `.prettierrc`
-  - `.prettierignore`
-  - `pint.json`
-  - `docs/PROJECT-AUDIT-REPORT.md`
+    - `.vscode/extensions.json`
+    - `.vscode/launch.json`
+    - `eslint.config.js`
+    - `.prettierrc`
+    - `.prettierignore`
+    - `pint.json`
+    - `docs/PROJECT-AUDIT-REPORT.md`
 
 ---
 
@@ -197,6 +203,7 @@ None identified.
 ## 18. Testing Results
 
 Executed `php artisan test` after all final edits:
+
 - **Result:** `60 passed (421 assertions)` in `16.33s` (0 failures, 0 skipped).
 - Covered suites: `Unit\ExampleTest`, `Unit\GstCalculatorTest`, `Feature\ApiAuthenticationAndRoutingTest`, `Feature\AuthenticationAndRbacTest`, `Feature\BarcodeManagementAndScannerTest`, `Feature\ChangePasswordTest`, `Feature\ExampleTest`, `Feature\InventoryAndStockTest`, `Feature\MasterDataTest`, `Feature\PwaAssetsAndHeadersTest`, `Feature\ReportsAndExportsTest`, `Feature\SalesAndPurchaseWorkflowTest`, `Feature\SalesInvoiceBarcodeLookupTest`.
 

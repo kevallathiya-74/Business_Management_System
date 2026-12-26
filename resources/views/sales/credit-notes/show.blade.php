@@ -18,7 +18,7 @@
             <p class="mt-1 text-sm text-ink-muted">{{ $creditNote->credit_note_date?->format('d M Y') }} · {{ $creditNote->branch?->name }}</p>
         </div>
         <div class="flex items-center gap-2">
-            <x-button :href="route('sales-credit-notes.print', $creditNote)" target="_blank" variant="secondary" size="sm">
+            <x-button :href="route('sales-credit-notes.print', $creditNote)" target="_blank" rel="noopener noreferrer" variant="secondary" size="sm">
                 <x-lucide-printer class="w-4 h-4" stroke-width="1.5" />
                 <span>Print</span>
             </x-button>

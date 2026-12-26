@@ -16,11 +16,11 @@ All reports query **MariaDB** directly with server-side branch access scoping, d
 6. **Inventory Valuation Report:** Warehouse stock valued at Weighted Average Cost (`quantity * avg_cost`).
 7. **GST Report:** Output GST (`sales_invoices` minus `sales_credit_notes`) and Input GST (`purchase_invoices` minus `purchase_returns`) with CGST, SGST, IGST, Cess, HSN summary, branch-wise, and date-wise views.
 8. **Accrual Profit & Loss:**
-   - **Net Sales Revenue:** Confirmed sales invoices net of confirmed sales returns / credit notes, **excluding GST collected**.
-   - **COGS:** Cost of goods sold derived from outbound stock movements / Weighted Average Cost.
-   - **Gross Profit:** `Net Sales Revenue - COGS`.
-   - **Operating Expenses:** Recorded `expenses` (excluding recoverable tax where applicable).
-   - **Net Accrual Profit:** `Gross Profit - Operating Expenses`.
+    - **Net Sales Revenue:** Confirmed sales invoices net of confirmed sales returns / credit notes, **excluding GST collected**.
+    - **COGS:** Cost of goods sold derived from outbound stock movements / Weighted Average Cost.
+    - **Gross Profit:** `Net Sales Revenue - COGS`.
+    - **Operating Expenses:** Recorded `expenses` (excluding recoverable tax where applicable).
+    - **Net Accrual Profit:** `Gross Profit - Operating Expenses`.
 9. **Expense Report:** Branch-scoped expenses grouped by `expense_categories` and date range.
 10. **Product-Wise Sales Report:** Quantities sold, taxable value, and total sales per product.
 11. **Category-Wise Sales Report:** Aggregated sales performance by product category.

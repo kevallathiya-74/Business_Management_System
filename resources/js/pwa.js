@@ -155,7 +155,9 @@ export function registerPwaStore(Alpine) {
         async fetchAvailableVersion() {
             try {
                 const res = await fetch('/build/version.json', { cache: 'no-store' });
-                if (!res.ok) return;
+                if (!res.ok) {
+                    return;
+                }
                 const data = await res.json();
                 if (data?.version && data.version !== this.runningVersion) {
                     this.availableVersion = data.version;
@@ -184,7 +186,10 @@ export function registerPwaStore(Alpine) {
             }
 
             navigator.serviceWorker.addEventListener('controllerchange', () => {
-                if (this.isInstalled && (this.updating || this.updateState === PWA_UPDATE_STATES.ACTIVATING)) {
+                if (
+                    this.isInstalled &&
+                    (this.updating || this.updateState === PWA_UPDATE_STATES.ACTIVATING)
+                ) {
                     this.triggerReloadOnce();
                 }
             });
@@ -223,7 +228,10 @@ export function registerPwaStore(Alpine) {
                                     navigator.serviceWorker.controller
                                 ) {
                                     markWaiting(newWorker);
-                                } else if (newWorker.state === 'redundant' && this.updateState === PWA_UPDATE_STATES.INSTALLING) {
+                                } else if (
+                                    newWorker.state === 'redundant' &&
+                                    this.updateState === PWA_UPDATE_STATES.INSTALLING
+                                ) {
                                     this.updateState = PWA_UPDATE_STATES.IDLE;
                                 }
                             });

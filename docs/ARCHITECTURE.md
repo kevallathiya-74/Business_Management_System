@@ -34,6 +34,7 @@ Eloquent Models & MariaDB (app/Models/*, app/Enums/*)
 ## 2. Modular Route Loading (`bootstrap/app.php`)
 
 Rather than crowding `routes/web.php`, routes are split by domain and auto-loaded inside `Application::configure()->withRouting(then: ...)`:
+
 - `routes/auth_org.php` — Authentication, branch switcher, dashboard, branches, warehouses, users, business settings
 - `routes/masters.php` — Products, categories, units, HSN codes, GST rates, customers, suppliers
 - `routes/inventory.php` — Stocks, low/out-of-stock, valuation, movements ledger, adjustments, transfers

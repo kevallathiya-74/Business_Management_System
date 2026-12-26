@@ -6,6 +6,9 @@ export default [
             'public/build/**',
             'storage/**',
             'bootstrap/cache/**',
+            '.agents/**',
+            '.claude/**',
+            '.gemini/**',
         ],
     },
     {
@@ -33,6 +36,7 @@ export default [
                 CustomEvent: 'readonly',
                 Alpine: 'readonly',
                 axios: 'readonly',
+                __APP_VERSION__: 'readonly',
             },
         },
         rules: {

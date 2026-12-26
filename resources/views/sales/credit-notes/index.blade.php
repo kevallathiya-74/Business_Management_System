@@ -80,7 +80,7 @@
                             </td>
                             <td class="px-5 py-3.5 text-right">
                                 <div class="inline-flex items-center gap-1">
-                                    <a href="{{ route('sales-credit-notes.print', $cn) }}" target="_blank" class="p-1.5 rounded-md text-ink-muted hover:text-ink hover:bg-slate-100" title="Print">
+                                    <a href="{{ route('sales-credit-notes.print', $cn) }}" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-md text-ink-muted hover:text-ink hover:bg-slate-100" title="Print">
                                         <x-lucide-printer class="w-4 h-4" stroke-width="1.5" />
                                     </a>
                                     <a href="{{ route('sales-credit-notes.pdf', $cn) }}" class="p-1.5 rounded-md text-ink-muted hover:text-ink hover:bg-slate-100" title="PDF">

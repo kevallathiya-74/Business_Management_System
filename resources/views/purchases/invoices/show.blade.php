@@ -23,7 +23,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <x-button :href="route('purchase-invoices.print', $invoice)" variant="secondary" target="_blank">Print</x-button>
+            <x-button :href="route('purchase-invoices.print', $invoice)" variant="secondary" target="_blank" rel="noopener noreferrer">Print</x-button>
 
             @if ($invoice->status->value === 'draft')
                 @can('purchases.edit')

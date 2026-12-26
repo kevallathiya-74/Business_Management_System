@@ -52,6 +52,7 @@ C:\xampp\php\php.exe artisan migrate:fresh --seed --force
 ```
 
 This creates all 36 domain tables (plus Laravel system tables `users`, `cache`, `jobs`) and seeds:
+
 - 4 roles (`Admin`, `Manager`, `Staff`, `Accountant`) and 64 permissions
 - 1 business (`Apex Wholesale & Distribution`), 2 branches (`GJ-HQ`, `MH-BR`), 3 warehouses
 - 4 role users (`admin@bms.local`, `manager@bms.local`, `staff@bms.local`, `accountant@bms.local` — password `Password@123`)

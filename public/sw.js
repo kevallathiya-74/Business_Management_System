@@ -12,16 +12,15 @@ const PRECACHE_URLS = [
 ];
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(STATIC_CACHE).then((cache) => cache.addAll(PRECACHE_URLS))
-    );
+    event.waitUntil(caches.open(STATIC_CACHE).then((cache) => cache.addAll(PRECACHE_URLS)));
 });
 
 self.addEventListener('activate', (event) => {
     const allowedCaches = new Set([STATIC_CACHE, ASSETS_CACHE]);
 
     event.waitUntil(
-        caches.keys()
+        caches
+            .keys()
             .then((keys) =>
                 Promise.all(
                     keys
@@ -61,15 +60,17 @@ self.addEventListener('fetch', (event) => {
     }
 
     // Never cache API, auth, or dynamic authenticated data
-    if (url.pathname.startsWith('/api/') || url.pathname === '/login' || url.pathname === '/logout') {
+    if (
+        url.pathname.startsWith('/api/') ||
+        url.pathname === '/login' ||
+        url.pathname === '/logout'
+    ) {
         return;
     }
 
     // Navigations: strictly network-first, fallback only to static offline shell
     if (request.mode === 'navigate') {
-        event.respondWith(
-            fetch(request).catch(() => caches.match('/offline.html'))
-        );
+        event.respondWith(fetch(request).catch(() => caches.match('/offline.html')));
         return;
     }
 

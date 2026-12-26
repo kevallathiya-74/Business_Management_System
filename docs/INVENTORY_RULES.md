@@ -17,13 +17,13 @@ When inbound stock (`quantity > 0`, `unitCost >= 0`) is added to a warehouse:
 
 1. Locks the `(warehouse_id, product_id)` row in `stocks` via `lockForUpdate()` (creating it with `0.0000` if absent).
 2. Recalculates `avg_cost`:
-   - If `currentQty <= 0`: `newAvgCost = inboundUnitCost`
-   - Else:
-     ```
-     existingValue = currentQty * currentAvgCost
-     inboundValue  = inboundQty * inboundUnitCost
-     newAvgCost    = round((existingValue + inboundValue) / (currentQty + inboundQty), 4)
-     ```
+    - If `currentQty <= 0`: `newAvgCost = inboundUnitCost`
+    - Else:
+        ```
+        existingValue = currentQty * currentAvgCost
+        inboundValue  = inboundQty * inboundUnitCost
+        newAvgCost    = round((existingValue + inboundValue) / (currentQty + inboundQty), 4)
+        ```
 3. Updates `stocks.quantity = currentQty + inboundQty` and `stocks.avg_cost = newAvgCost`.
 4. Appends a positive `stock_movements` row.
 
@@ -43,6 +43,6 @@ When inbound stock (`quantity > 0`, `unitCost >= 0`) is added to a warehouse:
 
 - Rejects `fromWarehouseId === toWarehouseId` with `\InvalidArgumentException`.
 - Runs atomically in a single `DB::transaction()`:
-  1. Calls `deductStock(..., StockMovementType::TRANSFER_OUT)` on the source warehouse.
-  2. Reads the source warehouse's `avg_cost`.
-  3. Calls `addStock(..., $unitCost, StockMovementType::TRANSFER_IN)` on the destination warehouse so cost basis transfers cleanly.
+    1. Calls `deductStock(..., StockMovementType::TRANSFER_OUT)` on the source warehouse.
+    2. Reads the source warehouse's `avg_cost`.
+    3. Calls `addStock(..., $unitCost, StockMovementType::TRANSFER_IN)` on the destination warehouse so cost basis transfers cleanly.

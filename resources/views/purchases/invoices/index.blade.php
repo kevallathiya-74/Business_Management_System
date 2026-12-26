@@ -118,7 +118,7 @@
                         <td class="px-5 py-3.5 text-right">
                             <div class="inline-flex items-center gap-1">
                                 <x-button :href="route('purchase-invoices.show', $invoice)" variant="ghost" size="sm">View</x-button>
-                                <x-button :href="route('purchase-invoices.print', $invoice)" variant="ghost" size="sm" target="_blank">Print</x-button>
+                                <x-button :href="route('purchase-invoices.print', $invoice)" variant="ghost" size="sm" target="_blank" rel="noopener noreferrer">Print</x-button>
                             </div>
                         </td>
                     </tr>

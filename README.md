@@ -9,14 +9,14 @@ An enterprise-grade wholesale inventory, Indian GST billing, purchasing, expense
 
 ## Key Stack
 
-| Layer | Technology |
-|---|---|
-| Backend | Laravel `13.48.0` on PHP `8.5.13` |
-| Database | MariaDB `10.11.19` (`utf8mb4_unicode_ci`) |
-| Web Server | Apache `2.4.71` (XAMPP VirtualHost on port `8088`) |
-| Frontend | Blade, Tailwind CSS `4.3.5`, Alpine.js `3.17.6`, `mallardduck/blade-lucide-icons` `2.0.67` |
-| Bundler | Vite `7.3.8` + `@rollup/wasm-node` (`4.71.1` override) |
-| Exports | `barryvdh/laravel-dompdf` (`v3.1.2`), `openspout/openspout` (`v5.16.0`) |
+| Layer      | Technology                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------ |
+| Backend    | Laravel `13.48.0` on PHP `8.5.13`                                                          |
+| Database   | MariaDB `10.11.19` (`utf8mb4_unicode_ci`)                                                  |
+| Web Server | Apache `2.4.71` (XAMPP VirtualHost on port `8088`)                                         |
+| Frontend   | Blade, Tailwind CSS `4.3.5`, Alpine.js `3.17.6`, `mallardduck/blade-lucide-icons` `2.0.67` |
+| Bundler    | Vite `7.3.8` + `@rollup/wasm-node` (`4.71.1` override)                                     |
+| Exports    | `barryvdh/laravel-dompdf` (`v3.1.2`), `openspout/openspout` (`v5.16.0`)                    |
 
 ## Quick Start (Windows XAMPP)
 
