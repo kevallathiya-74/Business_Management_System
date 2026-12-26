@@ -5,6 +5,11 @@ import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 
+function resolveReleaseSemver() {
+    const pkg = JSON.parse(fs.readFileSync(path.resolve('package.json'), 'utf8'));
+    return String(process.env.APP_RELEASE_VERSION || pkg.version || '1.0.0').replace(/^v/, '');
+}
+
 function pwaServiceWorkerVersionPlugin() {
     return {
         name: 'pwa-sw-version',
@@ -19,10 +24,11 @@ function pwaServiceWorkerVersionPlugin() {
                 .update(fs.readFileSync(manifestPath))
                 .digest('hex')
                 .slice(0, 10);
+            const semver = resolveReleaseSemver();
             const sw = fs.readFileSync(swPath, 'utf8');
             const updated = sw.replace(
                 /const CACHE_VERSION = '[^']+';/,
-                `const CACHE_VERSION = 'v1-${hash}';`
+                `const CACHE_VERSION = 'v${semver}-${hash}';`
             );
             if (updated !== sw) {
                 fs.writeFileSync(swPath, updated, 'utf8');
@@ -33,8 +39,10 @@ function pwaServiceWorkerVersionPlugin() {
                 versionPath,
                 JSON.stringify(
                     {
-                        version: `v1.0+${hash}`,
-                        cache_version: `v1-${hash}`,
+                        version: `v${semver}`,
+                        semver,
+                        build: hash,
+                        cache_version: `v${semver}-${hash}`,
                         built_at: new Date().toISOString(),
                     },
                     null,
@@ -47,6 +55,9 @@ function pwaServiceWorkerVersionPlugin() {
 }
 
 export default defineConfig({
+    define: {
+        __APP_VERSION__: JSON.stringify(`v${resolveReleaseSemver()}`),
+    },
     plugins: [
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.js'],

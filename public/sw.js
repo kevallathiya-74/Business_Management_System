@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v1-8749af7ace';
+const CACHE_VERSION = 'v1.0.0-4cdfe69c9c';
 const CACHE_PREFIX = 'aarambh-billing-';
 const STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
 const ASSETS_CACHE = `${CACHE_PREFIX}assets-${CACHE_VERSION}`;

@@ -69,5 +69,12 @@ class PwaAssetsAndHeadersTest extends TestCase
         $auth->assertSee('name="theme-color"', false);
         $auth->assertSee('data-app-version', false);
         $auth->assertSee('Update now');
+        $auth->assertSee('$store.pwa.isInstalled && $store.pwa.updateAvailable', false);
+
+        $versionJson = json_decode((string) file_get_contents(public_path('build/version.json')), true);
+        $this->assertIsArray($versionJson);
+        $this->assertSame('v1.0.0', $versionJson['version']);
+        $this->assertSame('1.0.0', $versionJson['semver']);
+        $auth->assertSee($versionJson['version']);
     }
 }

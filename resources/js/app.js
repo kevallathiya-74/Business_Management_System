@@ -1,174 +1,17 @@
 import './bootstrap';
 import Alpine from 'alpinejs';
 import { createBarcodeScanner, SCANNER_MESSAGES, SCANNER_STATES } from './barcode-scanner';
+import { registerPwaStore, PWA_INSTALL_STATES, detectInstalledPwa } from './pwa';
 
 window.Alpine = Alpine;
 window.createBarcodeScanner = createBarcodeScanner;
 window.BARCODE_SCANNER_MESSAGES = SCANNER_MESSAGES;
 window.BARCODE_SCANNER_STATES = SCANNER_STATES;
+window.PWA_INSTALL_STATES = PWA_INSTALL_STATES;
+window.detectInstalledPwa = detectInstalledPwa;
 
 document.addEventListener('alpine:init', () => {
-    Alpine.store('pwa', {
-        online: navigator.onLine,
-        justReconnected: false,
-        canInstall: false,
-        isInstalled: false,
-        isIos: false,
-        showIosHelp: false,
-        updateAvailable: false,
-        updating: false,
-        updateError: '',
-        updateTimer: null,
-        deferredPrompt: null,
-        waitingWorker: null,
-
-        init() {
-            this.isInstalled =
-                window.matchMedia('(display-mode: standalone)').matches ||
-                window.navigator.standalone === true;
-
-            this.isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-
-            window.addEventListener('online', () => {
-                this.online = true;
-                this.justReconnected = true;
-                setTimeout(() => {
-                    this.justReconnected = false;
-                }, 4000);
-            });
-
-            window.addEventListener('offline', () => {
-                this.online = false;
-                this.justReconnected = false;
-            });
-
-            window.addEventListener('beforeinstallprompt', (event) => {
-                event.preventDefault();
-                this.deferredPrompt = event;
-                if (!this.isInstalled) {
-                    this.canInstall = true;
-                }
-            });
-
-            window.addEventListener('appinstalled', () => {
-                this.deferredPrompt = null;
-                this.canInstall = false;
-                this.isInstalled = true;
-                this.showIosHelp = false;
-            });
-
-            this.registerServiceWorker();
-        },
-
-        registerServiceWorker() {
-            if (!window.isSecureContext || !('serviceWorker' in navigator) || import.meta.hot) {
-                return;
-            }
-
-            let refreshing = false;
-            navigator.serviceWorker.addEventListener('controllerchange', () => {
-                if (refreshing) {
-                    return;
-                }
-                refreshing = true;
-                window.location.reload();
-            });
-
-            window.addEventListener('load', () => {
-                navigator.serviceWorker
-                    .register('/sw.js', { scope: '/', updateViaCache: 'none' })
-                    .then((registration) => {
-                        const notifyWaiting = (worker) => {
-                            if (worker) {
-                                this.waitingWorker = worker;
-                                this.updateAvailable = true;
-                            }
-                        };
-
-                        if (registration.waiting) {
-                            notifyWaiting(registration.waiting);
-                        }
-
-                        registration.addEventListener('updatefound', () => {
-                            const newWorker = registration.installing;
-                            if (!newWorker) {
-                                return;
-                            }
-
-                            newWorker.addEventListener('statechange', () => {
-                                if (
-                                    newWorker.state === 'installed' &&
-                                    navigator.serviceWorker.controller
-                                ) {
-                                    notifyWaiting(newWorker);
-                                }
-                            });
-                        });
-
-                        let lastCheck = Date.now();
-                        const checkForUpdate = () => {
-                            const now = Date.now();
-                            if (now - lastCheck < 30000) {
-                                return;
-                            }
-                            lastCheck = now;
-                            registration.update().catch(() => {});
-                        };
-
-                        document.addEventListener('visibilitychange', () => {
-                            if (document.visibilityState === 'visible') {
-                                checkForUpdate();
-                            }
-                        });
-
-                        window.addEventListener('online', checkForUpdate);
-                    })
-                    .catch((error) => {
-                        console.warn('Service worker registration failed:', error);
-                    });
-            });
-        },
-
-        async install() {
-            if (!this.deferredPrompt) {
-                return;
-            }
-
-            this.deferredPrompt.prompt();
-            await this.deferredPrompt.userChoice;
-            this.deferredPrompt = null;
-            this.canInstall = false;
-        },
-
-        applyUpdate() {
-            if (this.updating) {
-                return;
-            }
-            if (!this.waitingWorker) {
-                this.updateError = 'Update is not ready. Reload the page.';
-                return;
-            }
-
-            this.updating = true;
-            this.updateError = '';
-
-            if (this.updateTimer) {
-                clearTimeout(this.updateTimer);
-            }
-            this.updateTimer = setTimeout(() => {
-                this.updating = false;
-                this.updateError = 'Update timed out. Please reload the page.';
-            }, 8000);
-
-            try {
-                this.waitingWorker.postMessage({ type: 'SKIP_WAITING' });
-            } catch (_) {
-                clearTimeout(this.updateTimer);
-                this.updating = false;
-                this.updateError = 'Update could not complete. Please reload the page.';
-            }
-        },
-    });
+    registerPwaStore(Alpine);
 });
 
 function inferLoadingLabel(button) {

@@ -210,7 +210,7 @@
             @endphp
             <div class="px-4 py-3 border-t border-border text-xs text-ink-muted flex items-center justify-between shrink-0">
                 <span>FY {{ now()->format('Y') }}–{{ now()->addYear()->format('y') }}</span>
-                <span class="font-mono text-[11px]" data-app-version>{{ $appBuildVersion }}</span>
+                <span class="font-mono text-[11px]" data-app-version x-text="$store.pwa.runningVersion">{{ $appBuildVersion }}</span>
             </div>
         </aside>
 
@@ -260,14 +260,31 @@
                     {{-- Install App button (Chrome/Edge/Android) --}}
                     <button
                         type="button"
-                        x-show="$store.pwa.canInstall && !$store.pwa.isInstalled"
+                        x-show="($store.pwa.canInstall || $store.pwa.installing) && !$store.pwa.isInstalled"
                         x-cloak
                         @click="$store.pwa.install()"
-                        class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border border-emerald-200 bg-accent-soft text-xs font-medium text-emerald-900 hover:bg-emerald-100 transition-colors cursor-pointer"
+                        :disabled="$store.pwa.installing"
+                        :aria-busy="$store.pwa.installing ? 'true' : 'false'"
+                        class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border border-emerald-200 bg-accent-soft text-xs font-medium text-emerald-900 hover:bg-emerald-100 disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer"
                     >
-                        <x-lucide-download class="w-3.5 h-3.5 text-accent-strong" stroke-width="1.5" />
-                        <span class="hidden sm:inline">Install app</span>
+                        <x-lucide-download x-show="!$store.pwa.installing" class="w-3.5 h-3.5 text-accent-strong" stroke-width="1.5" />
+                        <span x-show="$store.pwa.installing" x-cloak class="bms-spinner" aria-hidden="true"></span>
+                        <span class="hidden sm:inline" x-text="$store.pwa.installing ? 'Waiting for browser...' : 'Install app'"></span>
                     </button>
+
+                    {{-- Installation status feedback --}}
+                    <span
+                        x-show="!$store.pwa.installing && ($store.pwa.installState === 'installed' || $store.pwa.installState === 'dismissed' || $store.pwa.installState === 'failed') && $store.pwa.installStatusText"
+                        x-cloak
+                        class="hidden sm:inline-flex items-center h-8 px-2.5 rounded-md border text-xs font-medium"
+                        :class="{
+                            'border-emerald-200 bg-accent-soft text-emerald-900': $store.pwa.installState === 'installed',
+                            'border-border bg-surface text-ink-muted': $store.pwa.installState === 'dismissed',
+                            'border-red-200 bg-red-50 text-red-700': $store.pwa.installState === 'failed',
+                        }"
+                        x-text="$store.pwa.installStatusText"
+                        role="status"
+                    ></span>
 
                     {{-- iOS install guidance trigger --}}
                     <button
@@ -373,13 +390,15 @@
                 Connection restored.
             </div>
             <div
-                x-show="$store.pwa.updateAvailable"
+                x-show="$store.pwa.isInstalled && $store.pwa.updateAvailable"
                 x-cloak
                 class="bg-slate-900 text-white px-4 sm:px-6 py-2 text-xs flex items-center justify-between gap-3"
                 role="status"
             >
                 <div class="min-w-0">
-                    <span>A new version of Aarambh Billing is ready.</span>
+                    <span>
+                        A new version of Aarambh Billing is ready<span x-show="$store.pwa.availableVersion" x-cloak class="font-mono" x-text="' (' + $store.pwa.availableVersion + ')'"></span>.
+                    </span>
                     <span x-show="$store.pwa.updateError" x-cloak class="ml-2 text-amber-300" x-text="$store.pwa.updateError"></span>
                 </div>
                 <button
